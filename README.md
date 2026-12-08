@@ -10,10 +10,12 @@
 [![Dataset](https://img.shields.io/badge/MyScheme_Dataset-2,066_Schemes-FF9933)](https://www.myscheme.gov.in/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-*Empowering Indian citizens to discover government benefits thro
-ugh a 100% private, transparent, and explainable multi-criteria ranking engine.*
+*Empowering Indian citizens to discover government benefits through a 100% private, transparent, and explainable multi-criteria ranking engine.*
 
-[Explore Features](#-key-features) • [System Architecture](#-system-architecture) • [Getting Started](#-getting-started) • [API Reference](#-api-endpoints) • [Scoring Engine](#-how-the-scoring-engine-works)
+### 🌐 Live Website: **[https://sahayak-s-ai.netlify.app](https://sahayak-s-ai.netlify.app)**
+*(Visual Guide: [https://sahayak-s-ai.netlify.app/visual-guide](https://sahayak-s-ai.netlify.app/visual-guide) • AI Assistant: [https://sahayak-s-ai.netlify.app/assistant](https://sahayak-s-ai.netlify.app/assistant))*
+
+[Live Website](https://sahayak-s-ai.netlify.app) • [Explore Features](#-key-features) • [System Architecture](#-system-architecture) • [Getting Started](#-getting-started) • [API Reference](#-api-endpoints) • [Scoring Engine](#-how-the-scoring-engine-works)
 
 ---
 
@@ -226,7 +228,7 @@ python -m unittest backend/test_assistant.py
 ```
 
 ### Deployment (Netlify + Render / Single-Origin FastAPI)
-- **Netlify**: Includes [netlify.toml](netlify.toml) (SPA fallback + `/api/*` proxy) and serverless functions in `netlify/functions/` (`assistant.mjs`, `reviews.mjs`, `updates.mjs`).
+- **Live Production URL (Netlify)**: https://sahayak-s-ai.netlify.app (uses [netlify.toml](netlify.toml) for SPA fallback + `/api/*` proxy and serverless functions in `netlify/functions/`: `assistant.mjs`, `reviews.mjs`, `updates.mjs`).
 - **Single-Origin FastAPI**: Build with `npm run build` and run `uvicorn backend.main:app --host 0.0.0.0 --port $PORT` — FastAPI serves both `dist/` and `/api/*`.
 
 ---
