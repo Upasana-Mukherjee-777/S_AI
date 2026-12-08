@@ -17,6 +17,9 @@ export interface SchemeSummary {
   documents_required: string | null;
   official_link: string | null;
   myscheme_url: string | null;
+  source_name?: string | null;
+  last_verified_at?: string | null;
+  verification_status?: "verified" | "pending_review" | "outdated" | string | null;
 }
 
 export interface SchemeDetail extends SchemeSummary {
@@ -139,6 +142,7 @@ export interface AssistantChatRequest {
   history: AssistantMessage[];
   profile: CitizenProfile | null;
   scheme_slug?: string | null;
+  language?: string;
 }
 
 export interface AssistantSuggestedScheme {
@@ -160,4 +164,42 @@ export interface AssistantChatResponse {
   quick_replies: string[];
   mode: string;
 }
+
+export interface SchemeReview {
+  id: string;
+  scheme_slug: string;
+  scheme_name: string;
+  author_name: string;
+  rating: number;
+  helpful_tag: string;
+  process_understandable?: "yes" | "somewhat" | "no" | string;
+  application_outcome?: "received_benefit" | "applied_pending" | "not_applied" | "prefer_not_to_say" | string;
+  comment: string;
+  created_at: string;
+}
+
+export interface SchemeReviewsResponse {
+  reviews: SchemeReview[];
+  average_rating: number;
+  total_reviews: number;
+}
+
+export interface SchemeUpdateItem {
+  slug: string;
+  name: string;
+  level: string;
+  state: string;
+  category: string | null;
+  change_type: "new" | "updated";
+  summary: string;
+  updated_at: string;
+  source_name?: string | null;
+}
+
+export interface SchemeUpdatesResponse {
+  updates: SchemeUpdateItem[];
+  total_schemes: number;
+  last_updated_at: string;
+}
+
 

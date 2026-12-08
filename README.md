@@ -10,7 +10,8 @@
 [![Dataset](https://img.shields.io/badge/MyScheme_Dataset-2,066_Schemes-FF9933)](https://www.myscheme.gov.in/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-*Empowering Indian citizens to discover government benefits through a 100% private, transparent, and explainable multi-criteria ranking engine.*
+*Empowering Indian citizens to discover government benefits thro
+ugh a 100% private, transparent, and explainable multi-criteria ranking engine.*
 
 [Explore Features](#-key-features) • [System Architecture](#-system-architecture) • [Getting Started](#-getting-started) • [API Reference](#-api-endpoints) • [Scoring Engine](#-how-the-scoring-engine-works)
 
@@ -31,7 +32,13 @@ Sahayak AI bridges this gap by indexing over **2,066 welfare schemes** from the 
 ## ✨ Key Features
 
 - 🤖 **Conversational AI Assistant (`/assistant` & floating widget)**:
-  - Natural-language scheme advisor that extracts citizen profile details (state, age, occupation, income, category, needs), answers questions about eligibility, benefits, and required documents, and supports optional `GEMINI_API_KEY` or `OPENAI_API_KEY` LLM synthesis with zero-key RAG fallback.
+  - Natural-language scheme advisor that extracts citizen profile details (state, age, occupation, income, category, needs), answers questions about eligibility, benefits, and required documents, supports voice input & text-to-speech playback, and optionally uses `GEMINI_API_KEY` or `OPENAI_API_KEY` LLM synthesis with zero-key RAG fallback.
+- 🗺️ **Visual Flowchart & Pictorial Guide (`/visual-guide` & `/schemes/:slug`)**:
+  - Interactive 8-step scheme-specific flowchart (`START → Eligibility → Documents → Portal/Office → Fill Form → Submit → Track Status → Benefit`) with pictorial document icons, audio read-aloud, and printable/downloadable guides for limited-literacy users.
+- 🌐 **Multilingual Support**:
+  - Built-in language switcher (`English`, `বাংলা`, `हिन्दी`, `தமிழ்`, `मराठी`, `తెలుగు`) translating navigation, guides, flowcharts, and AI assistant responses.
+- ⭐ **Dynamic Updates & Citizen Reviews (`/api/updates`, `/api/reviews`, `/admin`)**:
+  - Live scheme updates feed, moderated citizen reviews (distinct from official rules), and admin draft/verification/publishing workflow supporting Central, West Bengal, Jharkhand, and Bihar schemes.
 - 📝 **Intelligent Intake Questionnaire (`/find-schemes`)**:
   - 10 structured profile questions covering State, Age, Gender, Education, Occupation, Income Range, Residence Type, Social Category, and Support Types.
 - 🎯 **7-Dimension Transparent Scoring (`/results`)**:
@@ -194,7 +201,33 @@ npm run dev
 | `GET` | `/api/schemes/{slug}` | Detailed scheme information (eligibility, benefits, application steps) |
 | `POST` | `/api/recommendations` | Runs multi-factor scoring against a submitted `CitizenProfile` |
 | `POST` | `/api/assistant/chat` | Conversational AI assistant with profile extraction & scheme RAG |
+| `GET` / `POST` | `/api/reviews` | Moderated citizen reviews and ratings per scheme |
+| `GET` | `/api/updates` | Live feed of newly published and updated schemes |
+| `POST` / `PATCH` | `/api/admin/schemes` | Admin draft creation, verification, and publishing workflow |
 | `POST` | `/api/admin/login` | Admin authentication endpoint |
+
+---
+
+## ⚙️ Environment Variables & Deployment
+
+### Environment Variables (Backend / Netlify — Never commit secrets)
+- `GEMINI_API_KEY` *(optional)*: Enables Gemini LLM response synthesis grounded on retrieved MyScheme data. Without it, the deterministic RAG engine runs automatically.
+- `OPENAI_API_KEY` *(optional)*: Alternative OpenAI LLM key for response synthesis.
+- `ADMIN_USERNAME` / `ADMIN_PASSWORD` *(optional, defaults to `admin` / `admin123` for local demo)*: Admin portal credentials.
+- `VITE_API_BASE` *(optional frontend build var)*: Override API base URL (defaults automatically to `/api` on localhost & Netlify, or the hosted Render backend elsewhere).
+
+### Testing Commands
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npx vitest run
+python -m unittest backend/test_assistant.py
+```
+
+### Deployment (Netlify + Render / Single-Origin FastAPI)
+- **Netlify**: Includes [netlify.toml](netlify.toml) (SPA fallback + `/api/*` proxy) and serverless functions in `netlify/functions/` (`assistant.mjs`, `reviews.mjs`, `updates.mjs`).
+- **Single-Origin FastAPI**: Build with `npm run build` and run `uvicorn backend.main:app --host 0.0.0.0 --port $PORT` — FastAPI serves both `dist/` and `/api/*`.
 
 ---
 

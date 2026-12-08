@@ -9,9 +9,11 @@ import {
   ShieldCheck,
   TriangleAlert,
   Loader2,
+  PlusCircle,
+  CheckCircle2,
 } from "lucide-react";
-import { apiGet, apiPost, apiUpload } from "@/lib/api";
-import type { AdminSession, DatasetReport, ImportReport } from "@/lib/types";
+import { apiGet, apiPatch, apiPost, apiUpload } from "@/lib/api";
+import type { AdminSession, DatasetReport, ImportReport, SchemeSummary } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -148,6 +150,74 @@ function DashboardView({ username }: { username: string }) {
       queryClient.invalidateQueries({ queryKey: ["meta"] });
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : "Re-import failed"),
+  });
+
+  const [newName, setNewName] = useState("");
+  const [newState, setNewState] = useState("West Bengal");
+  const [newCategory, setNewCategory] = useState("Education");
+  const [newDescription, setNewDescription] = useState("");
+  const [newBenefits, setNewBenefits] = useState("");
+  const [newEligibility, setNewEligibility] = useState("");
+  const [newDocs, setNewDocs] = useState("");
+  const [newOfficialLink, setNewOfficialLink] = useState("");
+  const [newSource, setNewSource] = useState("Official State / Central Portal");
+
+  const pendingQuery = useQuery({
+    queryKey: ["admin", "pending-schemes"],
+    queryFn: () => apiGet<{ items: SchemeSummary[]; total: number }>("/admin/schemes?status_filter=pending_review"),
+    retry: 1,
+  });
+
+  const createDraft = useMutation({
+    mutationFn: (publish: boolean) =>
+      apiPost("/admin/schemes", {
+        name: newName,
+        level: newState === "All" ? "Central Government" : "State / UT Government",
+        state: newState,
+        category: newCategory,
+        description: newDescription,
+        benefits: newBenefits || null,
+        eligibility_general: newEligibility || null,
+        documents_required: newDocs || null,
+        official_link: newOfficialLink || null,
+        source_name: newSource,
+        publish,
+      }),
+    onSuccess: (_data, publish) => {
+      toast.success(publish ? "Scheme verified and published live!" : "Saved as pending review draft.");
+      setNewName("");
+      setNewDescription("");
+      setNewBenefits("");
+      setNewEligibility("");
+      setNewDocs("");
+      setNewOfficialLink("");
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+      void queryClient.invalidateQueries({ queryKey: ["scheme-updates"] });
+      void queryClient.invalidateQueries({ queryKey: ["meta"] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save scheme"),
+  });
+
+  const verifyScheme = useMutation({
+    mutationFn: ({ slug, status }: { slug: string; status: "verified" | "outdated" }) =>
+      apiPatch(`/admin/schemes/${encodeURIComponent(slug)}`, {
+        verification_status: status,
+        note: status === "verified" ? "Reviewed and published by admin" : "Flagged for verification",
+      }),
+    onSuccess: () => {
+      toast.success("Scheme status updated.");
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+      void queryClient.invalidateQueries({ queryKey: ["scheme-updates"] });
+      void queryClient.invalidateQueries({ queryKey: ["meta"] });
+    },
+  });
+
+  const officialAudit = useMutation({
+    mutationFn: () => apiPost<{ total_checked: number; flagged_outdated: number }>("/admin/refresh-official"),
+    onSuccess: (res) => {
+      toast.success(`Audited ${res.total_checked} schemes (${res.flagged_outdated} flagged missing official links).`);
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+    },
   });
 
   const d = dataset.data;
@@ -304,6 +374,134 @@ function DashboardView({ username }: { username: string }) {
                     ))}
                   </TableBody>
                 </Table>
+              </div>
+            </section>
+          </div>
+
+          {/* Dynamic Scheme Add, Review & Publish Panel */}
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <section className="rounded-xl border border-slate-200 bg-white p-6" data-testid="admin-add-scheme-section">
+              <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-slate-900">
+                <PlusCircle className="h-5 w-5 text-teal-700" aria-hidden /> Add or Update Scheme
+              </h2>
+              <p className="mt-1 text-xs text-slate-600">
+                Add verified Central, West Bengal, Jharkhand, or Bihar schemes. Drafts stay hidden from citizens until verified &amp; published.
+              </p>
+              <form
+                className="mt-4 space-y-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  createDraft.mutate(false);
+                }}
+              >
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="adm-name" className="text-xs">Scheme Name *</Label>
+                    <Input id="adm-name" value={newName} onChange={(e) => setNewName(e.target.value)} required placeholder="e.g. Krishak Bandhu Scheme" className="mt-1 h-9 text-xs" />
+                  </div>
+                  <div>
+                    <Label htmlFor="adm-state" className="text-xs">State / Central *</Label>
+                    <select id="adm-state" value={newState} onChange={(e) => setNewState(e.target.value)} className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-xs">
+                      <option value="All">All India (Central Government)</option>
+                      <option value="West Bengal">West Bengal</option>
+                      <option value="Jharkhand">Jharkhand</option>
+                      <option value="Bihar">Bihar</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="adm-cat" className="text-xs">Category</Label>
+                    <Input id="adm-cat" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="Agriculture / Education" className="mt-1 h-9 text-xs" />
+                  </div>
+                  <div>
+                    <Label htmlFor="adm-source" className="text-xs">Verified Source Name</Label>
+                    <Input id="adm-source" value={newSource} onChange={(e) => setNewSource(e.target.value)} placeholder="e.g. wb.gov.in / myscheme.gov.in" className="mt-1 h-9 text-xs" />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="adm-desc" className="text-xs">Description *</Label>
+                  <Input id="adm-desc" value={newDescription} onChange={(e) => setNewDescription(e.target.value)} required placeholder="Short factual summary of the scheme" className="mt-1 h-9 text-xs" />
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="adm-elig" className="text-xs">Eligibility</Label>
+                    <Input id="adm-elig" value={newEligibility} onChange={(e) => setNewEligibility(e.target.value)} placeholder="Who can apply?" className="mt-1 h-9 text-xs" />
+                  </div>
+                  <div>
+                    <Label htmlFor="adm-ben" className="text-xs">Benefits</Label>
+                    <Input id="adm-ben" value={newBenefits} onChange={(e) => setNewBenefits(e.target.value)} placeholder="Rs. amount or support" className="mt-1 h-9 text-xs" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="adm-docs" className="text-xs">Documents Required</Label>
+                    <Input id="adm-docs" value={newDocs} onChange={(e) => setNewDocs(e.target.value)} placeholder="Aadhaar, Bank Passbook, Land Record" className="mt-1 h-9 text-xs" />
+                  </div>
+                  <div>
+                    <Label htmlFor="adm-link" className="text-xs">Official Portal URL</Label>
+                    <Input id="adm-link" value={newOfficialLink} onChange={(e) => setNewOfficialLink(e.target.value)} placeholder="https://..." className="mt-1 h-9 text-xs" />
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button type="submit" variant="outline" size="sm" disabled={createDraft.isPending || !newName.trim() || !newDescription.trim()}>
+                    Save as Pending Review
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={createDraft.isPending || !newName.trim() || !newDescription.trim()}
+                    onClick={() => createDraft.mutate(true)}
+                  >
+                    Verify &amp; Publish Now
+                  </Button>
+                </div>
+              </form>
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-6" data-testid="admin-moderation-section">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-slate-900">
+                  <CheckCircle2 className="h-5 w-5 text-teal-700" aria-hidden /> Verification Queue &amp; Audit
+                </h2>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={officialAudit.isPending}
+                  onClick={() => officialAudit.mutate()}
+                  className="gap-1.5 text-xs"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${officialAudit.isPending ? "animate-spin" : ""}`} aria-hidden />
+                  Run Link Audit
+                </Button>
+              </div>
+              <p className="mt-1 text-xs text-slate-600">
+                Unverified drafts never appear to citizens until published below.
+              </p>
+              <div className="mt-4 space-y-2.5">
+                {(pendingQuery.data?.items ?? []).length === 0 ? (
+                  <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                    No unverified drafts waiting in the queue.
+                  </p>
+                ) : (
+                  (pendingQuery.data?.items ?? []).map((item) => (
+                    <div key={item.slug} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-slate-900">{item.name}</p>
+                        <p className="text-slate-600">{item.state} · {item.source_name || "Draft"}</p>
+                      </div>
+                      <div className="flex gap-1.5">
+                        <Button size="xs" onClick={() => verifyScheme.mutate({ slug: item.slug, status: "verified" })}>
+                          Publish
+                        </Button>
+                        <Button size="xs" variant="outline" onClick={() => verifyScheme.mutate({ slug: item.slug, status: "outdated" })}>
+                          Flag Outdated
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </section>
           </div>

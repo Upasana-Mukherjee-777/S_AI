@@ -202,11 +202,40 @@ function extractProfile(message, existing = null) {
   };
 }
 
+const HINGLISH_MAP = {
+  kisan: "farmer",
+  krishi: "agriculture",
+  chhatravritti: "scholarship",
+  padhai: "education",
+  vidyarthi: "student",
+  mahila: "women",
+  beti: "girl",
+  swasthya: "health",
+  ilaj: "medical",
+  bima: "insurance",
+  ghar: "housing",
+  awas: "housing",
+  vriddha: "senior citizen",
+  rozgar: "employment",
+  naukri: "job",
+  karz: "loan",
+  divyang: "disability",
+};
+
+function normalizeHinglish(text) {
+  let out = text;
+  for (const [src, dst] of Object.entries(HINGLISH_MAP)) {
+    out = out.replace(new RegExp(`\\b${src}\\b`, "gi"), `${src} ${dst}`);
+  }
+  return out;
+}
+
 export default async (req) => {
   try {
     const body = await req.json();
-    const message = String(body?.message || "").trim();
-    const lower = message.toLowerCase();
+    const rawMessage = String(body?.message || "").trim();
+    const message = normalizeHinglish(rawMessage);
+    const lower = rawMessage.toLowerCase();
     const existingProfile = body?.profile ?? null;
     const schemeSlug = body?.scheme_slug ?? null;
 

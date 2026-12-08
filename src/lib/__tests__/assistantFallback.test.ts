@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { extractProfileFromText } from "../assistantFallback";
+import {
+  extractBenefitAmounts,
+  parseDocumentsToPictograms,
+} from "../../components/visual/SchemePictorialIcons";
 
 describe("extractProfileFromText", () => {
   it("extracts demographics and support needs from a student query", () => {
@@ -34,5 +38,22 @@ describe("extractProfileFromText", () => {
     const { profile, updated } = extractProfileFromText("hello there");
     expect(updated).toBe(false);
     expect(profile).toBeNull();
+  });
+});
+
+describe("SchemePictorialIcons helpers", () => {
+  it("maps document descriptions to pictorial icons", () => {
+    const docs = parseDocumentsToPictograms("Aadhaar Card, Bank Passbook, Land Record, Passport Photo");
+    const ids = docs.map((d) => d.id);
+    expect(ids).toContain("aadhaar");
+    expect(ids).toContain("bank");
+    expect(ids).toContain("land");
+    expect(ids).toContain("photo");
+  });
+
+  it("extracts rupee benefit amounts", () => {
+    const amounts = extractBenefitAmounts("Financial assistance of ₹ 6,000 per year and Rs. 2,000 installment");
+    expect(amounts.length).toBeGreaterThan(0);
+    expect(amounts[0]).toContain("6,000");
   });
 });

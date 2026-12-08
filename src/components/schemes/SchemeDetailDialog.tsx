@@ -1,8 +1,13 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, TriangleAlert, Info, Sparkles } from "lucide-react";
+import { ExternalLink, TriangleAlert, Info, Sparkles, Workflow, FileText, Star } from "lucide-react";
 import { apiGet } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 import type { SchemeDetail, ScoreComponent } from "@/lib/types";
 import { useAssistant } from "@/components/assistant/AssistantContext";
+import { SchemeFlowchart } from "@/components/visual/SchemeFlowchart";
+import { SchemeReviews } from "@/components/reviews/SchemeReviews";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -30,10 +35,19 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   components?: ScoreComponent[];
+  initialTab?: "flowchart" | "details" | "reviews";
 }
 
-export function SchemeDetailDialog({ slug, open, onOpenChange, components }: Props) {
+export function SchemeDetailDialog({
+  slug,
+  open,
+  onOpenChange,
+  components,
+  initialTab = "flowchart",
+}: Props) {
   const { openAssistantWith } = useAssistant();
+  const { t } = useLanguage();
+  const [activeTab, setActiveTab] = useState<"flowchart" | "details" | "reviews">(initialTab);
   const detail = useQuery({
     queryKey: ["scheme", slug],
     queryFn: () => apiGet<SchemeDetail>(`/schemes/${slug}`),
@@ -79,32 +93,96 @@ export function SchemeDetailDialog({ slug, open, onOpenChange, components }: Pro
         )}
 
         {detail.data && (
-          <div className="space-y-5">
-            {components && components.length > 0 && (
-              <section className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Ranking breakdown for your profile</h4>
-                <ul className="mt-2 space-y-1.5" data-testid="scheme-detail-components">
-                  {components.map((c) => (
-                    <li key={c.component} className="flex items-start gap-2 text-xs text-slate-600">
-                      <span className="inline-block shrink-0 rounded bg-teal-50 px-1.5 py-0.5 font-mono font-medium text-teal-800">
-                        {c.weight}%
-                      </span>
-                      <span>
-                        <strong className="font-semibold text-slate-700">{c.label}:</strong> {c.score}/100 — {c.note}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+          <div className="space-y-4">
+            {/* Tab switcher: Visual Flowchart / Full Details / Citizen Reviews */}
+            <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-3" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "flowchart"}
+                onClick={() => setActiveTab("flowchart")}
+                data-testid="scheme-tab-flowchart"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  activeTab === "flowchart"
+                    ? "bg-[#0B2545] text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200",
+                )}
+              >
+                <Workflow className="h-3.5 w-3.5" aria-hidden />
+                {t("viewFlowchart")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "details"}
+                onClick={() => setActiveTab("details")}
+                data-testid="scheme-tab-details"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  activeTab === "details"
+                    ? "bg-[#0B2545] text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200",
+                )}
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden />
+                Full Details
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "reviews"}
+                onClick={() => setActiveTab("reviews")}
+                data-testid="scheme-tab-reviews"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  activeTab === "reviews"
+                    ? "bg-[#0B2545] text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200",
+                )}
+              >
+                <Star className="h-3.5 w-3.5" aria-hidden />
+                {t("reviewsTitle")}
+              </button>
+            </div>
+
+            {activeTab === "flowchart" && (
+              <SchemeFlowchart scheme={detail.data} />
             )}
 
-            <Section title="Description" body={detail.data.description} testid="scheme-detail-description" />
-            <Section title="Eligibility (general)" body={detail.data.eligibility_general} testid="scheme-detail-eligibility-general" />
-            <Section title="Eligibility criteria (full)" body={detail.data.eligibility_criteria} testid="scheme-detail-eligibility-criteria" />
-            <Section title="Benefits" body={detail.data.benefits} testid="scheme-detail-benefits" />
-            <Section title="Exclusions / ineligibility" body={detail.data.exclusions} testid="scheme-detail-exclusions" />
-            <Section title="Documents required" body={detail.data.documents_required} testid="scheme-detail-documents" />
-            <Section title="Application process" body={detail.data.application_process} testid="scheme-detail-process" />
+            {activeTab === "details" && (
+              <div className="space-y-5">
+                {components && components.length > 0 && (
+                  <section className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Ranking breakdown for your profile</h4>
+                    <ul className="mt-2 space-y-1.5" data-testid="scheme-detail-components">
+                      {components.map((c) => (
+                        <li key={c.component} className="flex items-start gap-2 text-xs text-slate-600">
+                          <span className="inline-block shrink-0 rounded bg-teal-50 px-1.5 py-0.5 font-mono font-medium text-teal-800">
+                            {c.weight}%
+                          </span>
+                          <span>
+                            <strong className="font-semibold text-slate-700">{c.label}:</strong> {c.score}/100 — {c.note}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                <Section title="Description" body={detail.data.description} testid="scheme-detail-description" />
+                <Section title="Eligibility (general)" body={detail.data.eligibility_general} testid="scheme-detail-eligibility-general" />
+                <Section title="Eligibility criteria (full)" body={detail.data.eligibility_criteria} testid="scheme-detail-eligibility-criteria" />
+                <Section title="Benefits" body={detail.data.benefits} testid="scheme-detail-benefits" />
+                <Section title="Exclusions / ineligibility" body={detail.data.exclusions} testid="scheme-detail-exclusions" />
+                <Section title="Documents required" body={detail.data.documents_required} testid="scheme-detail-documents" />
+                <Section title="Application process" body={detail.data.application_process} testid="scheme-detail-process" />
+              </div>
+            )}
+
+            {activeTab === "reviews" && (
+              <SchemeReviews schemeSlug={detail.data.slug} schemeName={detail.data.name} />
+            )}
 
             <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
               {detail.data.official_link ? (

@@ -16,10 +16,14 @@ import {
   UserRoundSearch,
   FileCheck2,
   Sparkles,
+  Image as ImageIcon,
 } from "lucide-react";
 import { apiGet, apiPost } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 import type { DatasetMeta, RecommendationResponse } from "@/lib/types";
 import { DEMO_PROFILES } from "@/lib/options";
+import { LiveSchemeUpdates } from "@/components/updates/LiveSchemeUpdates";
+import { SchemeReviews } from "@/components/reviews/SchemeReviews";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -52,6 +56,7 @@ const STEPS = [
 
 export default function Home() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const meta = useQuery({
     queryKey: ["meta"],
     queryFn: () => apiGet<DatasetMeta>("/meta"),
@@ -89,29 +94,31 @@ export default function Home() {
           <motion.div {...fadeUp} className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-teal-400/40 bg-teal-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-300">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-              Digital public service · hackathon build
+              {t("heroBadge")}
             </span>
             <h1 className="mt-5 font-heading text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-              Find the government schemes
-              <span className="block text-teal-300">you may be eligible for</span>
+              {t("heroTitle1")}
+              <span className="block text-teal-300">{t("heroTitle2")}</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300">
-              Sahayak AI searches a catalogue of thousands of Indian central and state welfare
-              schemes against your profile — and shows its reasoning. Transparent, private, and
-              free. Recommendations are preliminary: always verify on the official portal.
+              {t("heroSubtitle")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/find-schemes" data-testid="hero-cta-find" className={buttonVariants({ size: "lg", className: "gap-2 bg-teal-600 hover:bg-teal-500" })}>
-                Find My Schemes
+                {t("heroCtaFind")}
                 <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link to="/visual-guide" data-testid="hero-cta-visual" className={buttonVariants({ variant: "outline", size: "lg", className: "gap-2 border-amber-300/60 bg-amber-400/15 text-amber-100 hover:bg-amber-400/25 hover:text-white" })}>
+                <ImageIcon className="h-4 w-4" aria-hidden />
+                {t("heroCtaVisual")}
               </Link>
               <Link to="/assistant" data-testid="hero-cta-assistant" className={buttonVariants({ variant: "outline", size: "lg", className: "gap-2 border-teal-400/50 bg-teal-500/15 text-teal-100 hover:bg-teal-500/25 hover:text-white" })}>
                 <Sparkles className="h-4 w-4" aria-hidden />
-                Ask AI Assistant
+                {t("heroCtaAssistant")}
               </Link>
               <Link to="/schemes" data-testid="hero-cta-browse" className={buttonVariants({ variant: "outline", size: "lg", className: "gap-2 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white" })}>
                 <Search className="h-4 w-4" aria-hidden />
-                Browse All Schemes
+                {t("heroCtaBrowse")}
               </Link>
             </div>
 
@@ -216,7 +223,7 @@ export default function Home() {
 
       {/* How it works */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 className="font-heading text-3xl font-bold tracking-tight text-slate-900">How Sahayak works</h2>
+        <h2 className="font-heading text-3xl font-bold tracking-tight text-slate-900">{t("howItWorksTitle")}</h2>
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
           {STEPS.map((s) => (
             <motion.div
@@ -232,6 +239,18 @@ export default function Home() {
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.body}</p>
             </motion.div>
           ))}
+        </div>
+
+        {/* Live Scheme Updates */}
+        <div className="mt-12">
+          <LiveSchemeUpdates />
+        </div>
+      </section>
+
+      {/* Citizen Community Reviews */}
+      <section className="border-t border-slate-200 bg-slate-50/70 py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SchemeReviews />
         </div>
       </section>
 

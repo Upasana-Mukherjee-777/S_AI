@@ -57,6 +57,28 @@ class AssistantTests(unittest.TestCase):
         self.assertEqual(len(resp.suggested_schemes), 1)
         self.assertEqual(resp.suggested_schemes[0].slug, sample["slug"])
 
+    def test_multilingual_bengali_and_hinglish(self) -> None:
+        resp_bn = generate_assistant_reply(
+            AssistantChatRequest(message="hello", language="bn"),
+            self.schemes,
+        )
+        self.assertIn("সহায়ক AI", resp_bn.reply)
+
+        resp_hi = generate_assistant_reply(
+            AssistantChatRequest(message="kisan yojana bihar", language="hi"),
+            self.schemes,
+        )
+        self.assertGreater(len(resp_hi.suggested_schemes), 0)
+
+    def test_review_moderation_and_public_filtering(self) -> None:
+        from backend.main import _check_review_moderation, _is_public_scheme
+
+        self.assertIsNotNone(_check_review_moderation("1234 5678 9012"))
+        self.assertIsNotNone(_check_review_moderation("call 9876543210"))
+        self.assertIsNone(_check_review_moderation("Helpful scheme with clear document list."))
+        self.assertFalse(_is_public_scheme({"verification_status": "pending_review"}))
+        self.assertTrue(_is_public_scheme({"verification_status": "verified"}))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -17,6 +17,9 @@ class SchemeSummary(BaseModel):
     documents_required: Optional[str] = None
     official_link: Optional[str] = None
     myscheme_url: Optional[str] = None
+    source_name: Optional[str] = None
+    last_verified_at: Optional[str] = None
+    verification_status: Optional[str] = "verified"  # "verified" | "pending_review" | "outdated"
 
 class SchemeDetail(SchemeSummary):
     eligibility_criteria: Optional[str] = None
@@ -100,6 +103,7 @@ class AssistantChatRequest(BaseModel):
     history: List[AssistantMessage] = Field(default_factory=list)
     profile: Optional[CitizenProfile] = None
     scheme_slug: Optional[str] = None
+    language: str = "en"
 
 
 class AssistantSuggestedScheme(BaseModel):
@@ -120,4 +124,73 @@ class AssistantChatResponse(BaseModel):
     extracted_profile: Optional[CitizenProfile] = None
     quick_replies: List[str] = Field(default_factory=list)
     mode: str = "smart-rag"
+
+
+class SchemeReviewCreate(BaseModel):
+    scheme_slug: str
+    scheme_name: str
+    author_name: str = "Anonymous Citizen"
+    rating: int = Field(ge=1, le=5)
+    helpful_tag: str = "Helpful"
+    process_understandable: str = "yes"  # "yes" | "somewhat" | "no"
+    application_outcome: str = "prefer_not_to_say"  # "received_benefit" | "applied_pending" | "not_applied" | "prefer_not_to_say"
+    comment: str
+
+
+class SchemeReview(SchemeReviewCreate):
+    id: str
+    created_at: str
+
+
+class SchemeReviewsResponse(BaseModel):
+    reviews: List[SchemeReview]
+    average_rating: float
+    total_reviews: int
+
+
+class SchemeUpdateItem(BaseModel):
+    slug: str
+    name: str
+    level: str
+    state: str
+    category: Optional[str] = None
+    change_type: str = "updated"
+    summary: str
+    updated_at: str
+    source_name: Optional[str] = None
+
+
+class SchemeUpdatesResponse(BaseModel):
+    updates: List[SchemeUpdateItem]
+    total_schemes: int
+    last_updated_at: str
+
+
+class SchemeCreateRequest(BaseModel):
+    name: str
+    level: str = "Central Government"
+    state: str = "All"
+    category: Optional[str] = None
+    description: str
+    benefits: Optional[str] = None
+    eligibility_general: Optional[str] = None
+    documents_required: Optional[str] = None
+    application_mode: Optional[str] = "Online"
+    application_process: Optional[str] = None
+    official_link: Optional[str] = None
+    source_name: Optional[str] = "Official Government Portal"
+    publish: bool = False
+    tags: List[str] = Field(default_factory=list)
+
+
+class SchemeModerationUpdate(BaseModel):
+    verification_status: Optional[str] = None  # "verified" | "pending_review" | "outdated"
+    benefits: Optional[str] = None
+    eligibility_general: Optional[str] = None
+    documents_required: Optional[str] = None
+    application_process: Optional[str] = None
+    official_link: Optional[str] = None
+    source_name: Optional[str] = None
+    note: Optional[str] = None
+
 

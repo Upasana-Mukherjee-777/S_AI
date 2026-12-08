@@ -1,9 +1,15 @@
-import { ExternalLink, FileText, TriangleAlert, CheckCircle2 } from "lucide-react";
+import { ExternalLink, TriangleAlert, CheckCircle2, Workflow } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { RankedScheme, SchemeSummary, ScoreBand } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SchemeDetailDialog } from "./SchemeDetailDialog";
+import {
+  extractBenefitAmounts,
+  getCategoryIcon,
+  parseDocumentsToPictograms,
+} from "@/components/visual/SchemePictorialIcons";
 import { useState } from "react";
 
 const BAND_STYLES: Record<ScoreBand, { badge: string; bar: string; label: string }> = {
@@ -21,7 +27,10 @@ export function SchemeCard({ ranked, rank }: Props) {
   const { scheme, score, score_band, why_matched, flags, components } = ranked;
   const [detailOpen, setDetailOpen] = useState(false);
   const band = BAND_STYLES[score_band] ?? BAND_STYLES.low;
-  const isCentral = scheme.level === "Central Government";
+  const isCentral = scheme.level === "Central Government" || scheme.state === "All";
+  const CategoryIcon = getCategoryIcon(`${scheme.category ?? ""} ${scheme.tags.join(" ")} ${scheme.name}`);
+  const docPreviews = parseDocumentsToPictograms(scheme.documents_required).slice(0, 3);
+  const benefitAmounts = extractBenefitAmounts(scheme.benefits);
 
   return (
     <article
@@ -42,10 +51,27 @@ export function SchemeCard({ ranked, rank }: Props) {
                 {scheme.category}
               </Badge>
             )}
+            {scheme.application_mode && (
+              <Badge variant="outline" className="border-indigo-200 bg-indigo-50 text-indigo-800">
+                {scheme.application_mode}
+              </Badge>
+            )}
+            {benefitAmounts[0] && (
+              <Badge className="bg-emerald-700 font-mono text-white">
+                {benefitAmounts[0]}
+              </Badge>
+            )}
           </div>
-          <h3 className="mt-2 font-heading text-lg font-bold leading-snug tracking-tight text-slate-900">
-            {scheme.name}
-          </h3>
+          <div className="mt-2.5 flex items-start gap-2.5">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+              <CategoryIcon className="h-5 w-5" aria-hidden />
+            </span>
+            <h3 className="font-heading text-lg font-bold leading-snug tracking-tight text-slate-900">
+              <Link to={`/schemes/${scheme.slug}`} className="hover:text-teal-700 hover:underline">
+                {scheme.name}
+              </Link>
+            </h3>
+          </div>
           <p className="clamp-3 mt-1 text-sm leading-relaxed text-slate-600">{scheme.description}</p>
         </div>
 
@@ -96,11 +122,32 @@ export function SchemeCard({ ranked, rank }: Props) {
         </ul>
       )}
 
+      {docPreviews.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Docs:</span>
+          {docPreviews.map((d) => {
+            const DocIcon = d.icon;
+            return (
+              <span
+                key={d.id}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+              >
+                <DocIcon className="h-3 w-3 text-teal-700" aria-hidden />
+                {d.label}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
         <Button variant="secondary" size="sm" data-testid={`results-card-details-${scheme.slug}`} onClick={() => setDetailOpen(true)}>
-          <FileText className="h-4 w-4" aria-hidden />
-          View details
+          <Workflow className="h-4 w-4 text-teal-700" aria-hidden />
+          Flowchart &amp; Details
         </Button>
+        <Link to={`/schemes/${scheme.slug}`}>
+          <Button variant="outline" size="sm">Full Guide Page</Button>
+        </Link>
         {scheme.official_link ? (
           <a
             href={scheme.official_link}
@@ -133,7 +180,10 @@ export function SchemeCard({ ranked, rank }: Props) {
 
 export function SchemeSummaryCard({ scheme }: { scheme: SchemeSummary }) {
   const [detailOpen, setDetailOpen] = useState(false);
-  const isCentral = scheme.level === "Central Government";
+  const isCentral = scheme.level === "Central Government" || scheme.state === "All";
+  const CategoryIcon = getCategoryIcon(`${scheme.category ?? ""} ${scheme.tags.join(" ")} ${scheme.name}`);
+  const docPreviews = parseDocumentsToPictograms(scheme.documents_required).slice(0, 2);
+  const benefitAmounts = extractBenefitAmounts(scheme.benefits);
   return (
     <article
       data-testid={`explorer-card-${scheme.slug}`}
@@ -145,14 +195,43 @@ export function SchemeSummaryCard({ scheme }: { scheme: SchemeSummary }) {
         </Badge>
         {scheme.category && <Badge variant="secondary">{scheme.category}</Badge>}
         {scheme.application_mode && (
-          <span className="text-xs text-slate-400">Apply: {scheme.application_mode}</span>
+          <span className="text-xs text-slate-500">Apply: {scheme.application_mode}</span>
+        )}
+        {benefitAmounts[0] && (
+          <Badge className="bg-emerald-700 font-mono text-[10px] text-white">{benefitAmounts[0]}</Badge>
         )}
       </div>
-      <h3 className="font-heading text-base font-bold leading-snug tracking-tight text-slate-900">{scheme.name}</h3>
+      <div className="flex items-start gap-2.5">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+          <CategoryIcon className="h-4 w-4" aria-hidden />
+        </span>
+        <h3 className="font-heading text-base font-bold leading-snug tracking-tight text-slate-900">
+          <Link to={`/schemes/${scheme.slug}`} className="hover:text-teal-700 hover:underline">
+            {scheme.name}
+          </Link>
+        </h3>
+      </div>
       <p className="clamp-3 text-sm leading-relaxed text-slate-600">{scheme.description}</p>
+      {docPreviews.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {docPreviews.map((d) => {
+            const DocIcon = d.icon;
+            return (
+              <span
+                key={d.id}
+                className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700"
+              >
+                <DocIcon className="h-3 w-3 text-teal-700" aria-hidden />
+                {d.label}
+              </span>
+            );
+          })}
+        </div>
+      )}
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
         <Button variant="secondary" size="xs" data-testid={`explorer-card-details-${scheme.slug}`} onClick={() => setDetailOpen(true)}>
-          View details
+          <Workflow className="h-3.5 w-3.5 text-teal-700" aria-hidden />
+          Flowchart &amp; Details
         </Button>
         {scheme.official_link ? (
           <a href={scheme.official_link} target="_blank" rel="noopener noreferrer" data-testid={`explorer-card-link-${scheme.slug}`}>

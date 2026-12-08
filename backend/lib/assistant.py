@@ -118,6 +118,86 @@ SUPPORT_SYNONYMS: Dict[str, List[str]] = {
     "Marriage & Family Support": ["marriage", "wedding", "vivah", "kalyanam"],
 }
 
+HINGLISH_MAP: Dict[str, str] = {
+    "kisan": "farmer",
+    "krishi": "agriculture",
+    "chhatravritti": "scholarship",
+    "padhai": "education",
+    "vidyarthi": "student",
+    "mahila": "women",
+    "beti": "girl",
+    "swasthya": "health",
+    "ilaj": "medical",
+    "bima": "insurance",
+    "ghar": "housing",
+    "awas": "housing",
+    "makan": "housing",
+    "vriddha": "senior citizen",
+    "buzurg": "senior citizen",
+    "rozgar": "employment",
+    "naukri": "job",
+    "vyapar": "business",
+    "karz": "loan",
+    "divyang": "disability",
+}
+
+LANG_NAMES: Dict[str, str] = {
+    "en": "English",
+    "hi": "Hindi (simple Devanagari Hindi)",
+    "bn": "Bengali (simple Bangla)",
+    "ta": "Tamil (simple Tamil)",
+    "mr": "Marathi (simple Marathi)",
+    "te": "Telugu (simple Telugu)",
+}
+
+LANG_HEADERS: Dict[str, Dict[str, str]] = {
+    "hi": {
+        "greeting": "नमस्ते! मैं **सहायक AI** हूँ। अपने बारे में बताएं (राज्य, उम्र, काम, और किस मदद की ज़रूरत है) या किसी योजना के दस्तावेज़ व पात्रता पूछें।",
+        "elig": "पात्रता",
+        "benefits": "लाभ",
+        "docs": "ज़रूरी दस्तावेज़",
+        "apply": "आवेदन कैसे करें",
+        "matches": "आपकी जानकारी के अनुसार ये प्रमुख योजनाएँ मिली हैं:",
+        "note": "_नोट: आवेदन से पहले आधिकारिक सरकारी पोर्टल पर नियम ज़रूर जांचें।_",
+    },
+    "bn": {
+        "greeting": "নমস্কার! আমি **সহায়ক AI**। আপনার রাজ্য, বয়স, পেশা এবং কী ধরনের সাহায্য প্রয়োজন তা লিখুন বা বলুন — আমি উপযুক্ত সরকারি প্রকল্প খুঁজে দেব।",
+        "elig": "যোগ্যতা",
+        "benefits": "সুবিধা",
+        "docs": "প্রয়োজনীয় নথিপত্র",
+        "apply": "আবেদনের নিয়ম",
+        "matches": "আপনার তথ্যের ভিত্তিতে সেরা সরকারি প্রকল্পগুলো:",
+        "note": "_দ্রষ্টব্য: আবেদনের আগে অফিসিয়াল পোর্টালে নিয়মাবলী যাচাই করুন।_",
+    },
+    "ta": {
+        "greeting": "வணக்கம்! நான் **சகாயக் AI**. உங்கள் மாநிலம், வயது, தொழில் மற்றும் தேவையான உதவியை சொல்லுங்கள் — பொருத்தமான அரசு திட்டங்களைக் காட்டுகிறேன்.",
+        "elig": "தகுதி",
+        "benefits": "நன்மைகள்",
+        "docs": "தேவையான ஆவணங்கள்",
+        "apply": "விண்ணப்பிக்கும் முறை",
+        "matches": "உங்கள் விவரங்களுக்கு பொருத்தமான முக்கிய திட்டங்கள்:",
+        "note": "_குறிப்பு: விண்ணப்பிக்கும் முன் அரசு இணையதளத்தில் விவரங்களை உறுதிசெய்யவும்._",
+    },
+    "mr": {
+        "greeting": "नमस्कार! मी **सहायक AI** आहे. तुमचे राज्य, वय, काम आणि कोणती मदत हवी आहे ते सांगा — मी योग्य सरकारी योजना शोधून देतो.",
+        "elig": "पात्रता",
+        "benefits": "फायदे",
+        "docs": "आवश्यक कागदपत्रे",
+        "apply": "अर्ज कसा करावा",
+        "matches": "तुमच्या माहितीनुसार प्रमुख सरकारी योजना:",
+        "note": "_टीप: अर्ज करण्यापूर्वी अधिकृत पोर्टलवर नियम तपासा._",
+    },
+    "te": {
+        "greeting": "నమస్కారం! నేను **సహాయక్ AI**. మీ రాష్ట్రం, వయస్సు, వృత్తి మరియు అవసరమైన సహాయం చెప్పండి — తగిన ప్రభుత్వ పథకాలను చూపిస్తాను.",
+        "elig": "అర్హత",
+        "benefits": "ప్రయోజనాలు",
+        "docs": "అవసరమైన పత్రాలు",
+        "apply": "దరఖాస్తు విధానం",
+        "matches": "మీ వివరాలకు సరిపోయే ముఖ్య పథకాలు:",
+        "note": "_గమనిక: దరఖాస్తు చేసే ముందు అధికారిక పోర్టల్‌లో వివరాలు సరిచూసుకోండి._",
+    },
+}
+
 STOP_WORDS = {
     "i", "am", "a", "an", "the", "is", "are", "was", "were", "be", "been", "to", "of", "in",
     "for", "on", "with", "at", "by", "from", "as", "into", "about", "like", "or", "and", "but",
@@ -363,15 +443,28 @@ def _search_schemes_by_query(
     return suggestions
 
 
-def _format_scheme_qa(scheme: dict, message: str) -> Tuple[str, List[str]]:
+def _normalize_hinglish(text: str) -> str:
+    words = text
+    for src, dst in HINGLISH_MAP.items():
+        words = re.sub(r"\b" + re.escape(src) + r"\b", f"{src} {dst}", words, flags=re.IGNORECASE)
+    return words
+
+
+def _format_scheme_qa(scheme: dict, message: str, lang: str = "en") -> Tuple[str, List[str]]:
     lower = message.lower()
     name = scheme.get("name", "this scheme")
     state_label = "Central Government (All India)" if (scheme.get("level", "").lower().startswith("central") or scheme.get("state") == "All") else scheme.get("state", "State")
+    lh = LANG_HEADERS.get(lang, {})
+    elig_lbl = lh.get("elig", "Eligibility")
+    ben_lbl = lh.get("benefits", "Benefits")
+    docs_lbl = lh.get("docs", "Documents typically required")
+    apply_lbl = lh.get("apply", "How to apply")
+    note_txt = lh.get("note", "_Note: Always verify final eligibility and rules on the official portal before applying._")
 
-    wants_docs = any(w in lower for w in ["document", "documents", "paper", "certificate", "proof", "required"])
-    wants_elig = any(w in lower for w in ["eligib", "qualify", "criteria", "who can", "can i", "age", "income"])
-    wants_apply = any(w in lower for w in ["apply", "application", "register", "process", "how to", "link", "portal"])
-    wants_benefits = any(w in lower for w in ["benefit", "amount", "money", "how much", "stipend", "pension", "subsidy"])
+    wants_docs = any(w in lower for w in ["document", "documents", "paper", "certificate", "proof", "required", "kagaz", "dastavez"])
+    wants_elig = any(w in lower for w in ["eligib", "qualify", "criteria", "who can", "can i", "age", "income", "patra"])
+    wants_apply = any(w in lower for w in ["apply", "application", "register", "process", "how to", "link", "portal", "avedan"])
+    wants_benefits = any(w in lower for w in ["benefit", "amount", "money", "how much", "stipend", "pension", "subsidy", "labh"])
     wants_exclusions = any(w in lower for w in ["exclus", "not eligible", "ineligible"])
 
     parts: List[str] = [f"**{name}** ({state_label})"]
@@ -379,16 +472,16 @@ def _format_scheme_qa(scheme: dict, message: str) -> Tuple[str, List[str]]:
     if wants_elig or not (wants_docs or wants_apply or wants_benefits or wants_exclusions):
         elig = scheme.get("eligibility_criteria") or scheme.get("eligibility_general")
         if elig:
-            parts.append(f"**Eligibility:** {elig[:500]}")
+            parts.append(f"**{elig_lbl}:** {elig[:500]}")
 
     if wants_benefits or not (wants_docs or wants_apply or wants_elig or wants_exclusions):
         benefits = scheme.get("benefits") or scheme.get("description")
         if benefits:
-            parts.append(f"**Benefits:** {benefits[:450]}")
+            parts.append(f"**{ben_lbl}:** {benefits[:450]}")
 
     if wants_docs:
         docs = scheme.get("documents_required")
-        parts.append(f"**Documents typically required:** {docs[:450]}" if docs else "**Documents required:** Not listed in the snapshot — check the official portal before applying.")
+        parts.append(f"**{docs_lbl}:** {docs[:450]}" if docs else f"**{docs_lbl}:** Not listed in the snapshot — check the official portal before applying.")
 
     if wants_apply:
         proc = scheme.get("application_process")
@@ -397,13 +490,13 @@ def _format_scheme_qa(scheme: dict, message: str) -> Tuple[str, List[str]]:
         apply_text = proc[:450] if proc else f"Application mode: {mode or 'Check official portal'}."
         if link:
             apply_text += f"\nOfficial link: {link}"
-        parts.append(f"**How to apply:** {apply_text}")
+        parts.append(f"**{apply_lbl}:** {apply_text}")
 
     if wants_exclusions:
         excl = scheme.get("exclusions")
         parts.append(f"**Exclusions:** {excl[:400]}" if excl else "**Exclusions:** None explicitly listed in the snapshot; verify on the official page.")
 
-    parts.append("_Note: Always verify final eligibility and rules on the official portal before applying._")
+    parts.append(note_txt)
     quick = [
         f"What documents are needed for {name[:32]}?",
         f"How do I apply for {name[:32]}?",
@@ -444,8 +537,10 @@ def _maybe_call_llm(
             "benefits": s.benefits,
         })
 
+    lang_label = LANG_NAMES.get(getattr(req, "language", "en"), "English")
     system_prompt = (
         "You are Sahayak AI, a helpful, privacy-first Indian government welfare scheme advisor. "
+        f"Respond in {lang_label} using simple, clear everyday words suitable for first-time citizens. "
         "Never ask for Aadhaar, bank details, or phone numbers. Ground your answer ONLY in the provided schemes JSON. "
         "Remind users that matches are preliminary and they should verify on official portals. Keep answers concise and structured."
     )
@@ -503,18 +598,22 @@ def _maybe_call_llm(
 
 
 def generate_assistant_reply(req: AssistantChatRequest, schemes: List[dict]) -> AssistantChatResponse:
-    message = (req.message or "").strip()
-    lower = message.lower()
+    raw_message = (req.message or "").strip()
+    message = _normalize_hinglish(raw_message)
+    lower = raw_message.lower()
+    lang = getattr(req, "language", "en") or "en"
+    lh = LANG_HEADERS.get(lang, {})
 
-    if not message or lower in {"hi", "hello", "hey", "namaste", "help", "start"}:
+    if not raw_message or lower in {"hi", "hello", "hey", "namaste", "help", "start"}:
+        default_greeting = (
+            "Namaste! I am the **Sahayak AI Assistant**. Describe your situation in plain language "
+            "(for example, your state, age, occupation, and what support you need), and I will search "
+            "all loaded government welfare schemes for you.\n\n"
+            "You can also ask me about a specific scheme's eligibility, benefits, or required documents — "
+            "no Aadhaar or personal IDs required."
+        )
         return AssistantChatResponse(
-            reply=(
-                "Namaste! I am the **Sahayak AI Assistant**. Describe your situation in plain language "
-                "(for example, your state, age, occupation, and what support you need), and I will search "
-                "all loaded government welfare schemes for you.\n\n"
-                "You can also ask me about a specific scheme's eligibility, benefits, or required documents — "
-                "no Aadhaar or personal IDs required."
-            ),
+            reply=lh.get("greeting", default_greeting),
             suggested_schemes=[],
             extracted_profile=req.profile,
             quick_replies=[
@@ -531,7 +630,7 @@ def generate_assistant_reply(req: AssistantChatRequest, schemes: List[dict]) -> 
 
     target_scheme = _find_scheme_by_slug_or_mention(schemes, req.scheme_slug, message)
     if target_scheme:
-        qa_reply, quick = _format_scheme_qa(target_scheme, message)
+        qa_reply, quick = _format_scheme_qa(target_scheme, message, lang=lang)
         target_suggestion = AssistantSuggestedScheme(
             slug=target_scheme.get("slug") or target_scheme.get("id", ""),
             name=target_scheme.get("name", ""),
@@ -581,9 +680,9 @@ def generate_assistant_reply(req: AssistantChatRequest, schemes: List[dict]) -> 
                 profile_summary_parts.append(", ".join(active_profile.support_types[:2]))
 
         header = (
-            f"Based on your profile ({' · '.join(profile_summary_parts)}), here are the top matching schemes I found:"
+            f"{lh.get('matches', 'Based on your profile')} ({' · '.join(profile_summary_parts)}):"
             if profile_summary_parts
-            else "Here are the most relevant government schemes I found for your query:"
+            else lh.get("matches", "Here are the most relevant government schemes I found for your query:")
         )
         lines = [header]
         for idx, s in enumerate(suggestions, 1):

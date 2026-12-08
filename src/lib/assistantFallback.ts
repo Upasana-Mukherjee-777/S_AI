@@ -270,11 +270,40 @@ function formatSchemeAnswer(scheme: SchemeDetail, message: string): string {
   return sections.join("\n\n");
 }
 
+const HINGLISH_MAP: Record<string, string> = {
+  kisan: "farmer",
+  krishi: "agriculture",
+  chhatravritti: "scholarship",
+  padhai: "education",
+  vidyarthi: "student",
+  mahila: "women",
+  beti: "girl",
+  swasthya: "health",
+  ilaj: "medical",
+  bima: "insurance",
+  ghar: "housing",
+  awas: "housing",
+  vriddha: "senior citizen",
+  rozgar: "employment",
+  naukri: "job",
+  karz: "loan",
+  divyang: "disability",
+};
+
+function normalizeHinglish(text: string): string {
+  let out = text;
+  for (const [src, dst] of Object.entries(HINGLISH_MAP)) {
+    out = out.replace(new RegExp(`\\b${src}\\b`, "gi"), `${src} ${dst}`);
+  }
+  return out;
+}
+
 export async function runClientFallbackAssistant(
   req: AssistantChatRequest,
 ): Promise<AssistantChatResponse> {
-  const trimmed = req.message.trim();
-  const lower = trimmed.toLowerCase();
+  const raw = req.message.trim();
+  const trimmed = normalizeHinglish(raw);
+  const lower = raw.toLowerCase();
 
   if (!trimmed || ["hi", "hello", "hey", "namaste", "help", "start"].includes(lower)) {
     return {
