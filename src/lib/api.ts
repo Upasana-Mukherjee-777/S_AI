@@ -1,6 +1,13 @@
-// Typed fetch layer over the FastAPI backend. Uses VITE_API_BASE when set (e.g. "/api"
-// for local Vite proxy to :8001), otherwise falls back to the hosted backend URL.
-const BASE = import.meta.env.VITE_API_BASE || "https://sahayak-ai-schemes-1.onrender.com/api";
+// Typed fetch layer over the FastAPI backend. Uses VITE_API_BASE when set;
+// on localhost/127.0.0.1 uses relative "/api" (local FastAPI / Vite proxy to :8001),
+// otherwise falls back to the hosted Render backend URL.
+const isLocalOrigin =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+const BASE =
+  import.meta.env.VITE_API_BASE ||
+  (isLocalOrigin ? "/api" : "https://sahayak-ai-schemes-1.onrender.com/api");
 
 // Fields are declared, not constructor parameter properties: tsconfig sets
 // erasableSyntaxOnly, which rejects `constructor(readonly status: number)`.

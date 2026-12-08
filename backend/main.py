@@ -5,6 +5,8 @@ from typing import Optional, List
 from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Query, Response, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 try:
@@ -198,3 +200,23 @@ def admin_logout(response: Response):
 @app.get("/api/admin/me", response_model=AdminSession)
 def admin_me():
     return AdminSession(username="admin")
+
+
+# Serve built frontend assets when ../dist exists (single-origin production/local mode)
+DIST_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "dist"))
+ASSETS_DIR = os.path.join(DIST_DIR, "assets")
+if os.path.isdir(ASSETS_DIR):
+    app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_spa(full_path: str):
+    if full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API route not found")
+    index_file = os.path.join(DIST_DIR, "index.html")
+    if not os.path.isfile(index_file):
+        raise HTTPException(status_code=404, detail="Frontend build not found")
+    candidate = os.path.abspath(os.path.join(DIST_DIR, full_path))
+    if full_path and os.path.commonpath([DIST_DIR, candidate]) == DIST_DIR and os.path.isfile(candidate):
+        return FileResponse(candidate)
+    return FileResponse(index_file)
