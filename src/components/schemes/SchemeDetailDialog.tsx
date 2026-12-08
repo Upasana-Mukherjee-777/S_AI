@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, TriangleAlert, Info } from "lucide-react";
+import { ExternalLink, TriangleAlert, Info, Sparkles } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import type { SchemeDetail, ScoreComponent } from "@/lib/types";
+import { useAssistant } from "@/components/assistant/AssistantContext";
 import {
   Dialog,
   DialogContent,
@@ -32,6 +33,7 @@ interface Props {
 }
 
 export function SchemeDetailDialog({ slug, open, onOpenChange, components }: Props) {
+  const { openAssistantWith } = useAssistant();
   const detail = useQuery({
     queryKey: ["scheme", slug],
     queryFn: () => apiGet<SchemeDetail>(`/schemes/${slug}`),
@@ -123,6 +125,26 @@ export function SchemeDetailDialog({ slug, open, onOpenChange, components }: Pro
                   </Button>
                 </a>
               )}
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                className="gap-2"
+                data-testid="scheme-detail-ask-ai"
+                onClick={() => {
+                  const s = detail.data;
+                  if (!s) return;
+                  onOpenChange(false);
+                  openAssistantWith({
+                    schemeSlug: s.slug,
+                    schemeName: s.name,
+                    prompt: `Tell me the eligibility criteria, benefits, and documents required for ${s.name}.`,
+                  });
+                }}
+              >
+                <Sparkles className="h-4 w-4 text-teal-700" aria-hidden />
+                Ask AI about this scheme
+              </Button>
             </div>
 
             <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900" data-testid="scheme-detail-verify-warning">

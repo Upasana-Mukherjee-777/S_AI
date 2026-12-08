@@ -16,8 +16,11 @@ try:
         CitizenProfile,
         RecommendationResponse,
         AdminSession,
+        AssistantChatRequest,
+        AssistantChatResponse,
     )
     from .lib.recommender import rank_schemes
+    from .lib.assistant import generate_assistant_reply
 except (ImportError, ValueError):
     from models.schemes import (
         SchemeSummary,
@@ -27,8 +30,11 @@ except (ImportError, ValueError):
         CitizenProfile,
         RecommendationResponse,
         AdminSession,
+        AssistantChatRequest,
+        AssistantChatResponse,
     )
     from lib.recommender import rank_schemes
+    from lib.assistant import generate_assistant_reply
 
 app = FastAPI(
     title="Sahayak AI Schemes API",
@@ -166,6 +172,11 @@ def get_scheme_by_slug(slug: str):
 def get_recommendations(profile: CitizenProfile):
     summaries = [SchemeSummary(**s) for s in schemes_cache]
     return rank_schemes(summaries, profile)
+
+
+@app.post("/api/assistant/chat", response_model=AssistantChatResponse)
+def assistant_chat(req: AssistantChatRequest):
+    return generate_assistant_reply(req, schemes_cache)
 
 # Admin Auth Endpoints
 class LoginRequest(BaseModel):

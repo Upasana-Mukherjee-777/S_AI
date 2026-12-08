@@ -30,6 +30,7 @@ export default function Footer() {
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Explore</h3>
             <ul className="mt-4 space-y-2 text-sm">
               <li><Link to="/find-schemes" data-testid="footer-link-find" className="hover:text-teal-300 transition-colors duration-150">Find My Schemes</Link></li>
+              <li><Link to="/assistant" data-testid="footer-link-assistant" className="hover:text-teal-300 transition-colors duration-150">AI Assistant</Link></li>
               <li><Link to="/schemes" data-testid="footer-link-browse" className="hover:text-teal-300 transition-colors duration-150">Browse All Schemes</Link></li>
               <li><Link to="/demo-profiles" data-testid="footer-link-demo" className="hover:text-teal-300 transition-colors duration-150">Demo Profiles</Link></li>
               <li><Link to="/admin" data-testid="footer-link-admin" className="hover:text-teal-300 transition-colors duration-150">Admin &amp; Data Import</Link></li>

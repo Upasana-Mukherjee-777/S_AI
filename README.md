@@ -30,7 +30,9 @@ Sahayak AI bridges this gap by indexing over **2,066 welfare schemes** from the 
 
 ## ✨ Key Features
 
-- 📝 **Intelligent Intake Questionnaire (`/find`)**:
+- 🤖 **Conversational AI Assistant (`/assistant` & floating widget)**:
+  - Natural-language scheme advisor that extracts citizen profile details (state, age, occupation, income, category, needs), answers questions about eligibility, benefits, and required documents, and supports optional `GEMINI_API_KEY` or `OPENAI_API_KEY` LLM synthesis with zero-key RAG fallback.
+- 📝 **Intelligent Intake Questionnaire (`/find-schemes`)**:
   - 10 structured profile questions covering State, Age, Gender, Education, Occupation, Income Range, Residence Type, Social Category, and Support Types.
 - 🎯 **7-Dimension Transparent Scoring (`/results`)**:
   - Detailed score breakdown for every scheme with explicit reasoning ("Why Matched" rationale + cautionary exclusion flags).
@@ -191,6 +193,7 @@ npm run dev
 | `GET` | `/api/schemes?q={query}&page={page}` | Paged list of schemes with text search |
 | `GET` | `/api/schemes/{slug}` | Detailed scheme information (eligibility, benefits, application steps) |
 | `POST` | `/api/recommendations` | Runs multi-factor scoring against a submitted `CitizenProfile` |
+| `POST` | `/api/assistant/chat` | Conversational AI assistant with profile extraction & scheme RAG |
 | `POST` | `/api/admin/login` | Admin authentication endpoint |
 
 ---

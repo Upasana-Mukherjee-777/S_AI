@@ -1,6 +1,6 @@
-// Typed fetch layer over the FastAPI backend. Base is the relative "/api" prefix so the
-// same code works in dev (Vite proxies /api → :8001) and behind a single origin in prod.
-const BASE = "https://sahayak-ai-schemes-1.onrender.com/api";
+// Typed fetch layer over the FastAPI backend. Uses VITE_API_BASE when set (e.g. "/api"
+// for local Vite proxy to :8001), otherwise falls back to the hosted backend URL.
+const BASE = import.meta.env.VITE_API_BASE || "https://sahayak-ai-schemes-1.onrender.com/api";
 
 // Fields are declared, not constructor parameter properties: tsconfig sets
 // erasableSyntaxOnly, which rejects `constructor(readonly status: number)`.

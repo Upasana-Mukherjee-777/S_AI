@@ -88,3 +88,36 @@ class ImportReport(BaseModel):
     message: str
     source_name: str
     total_imported: int
+
+
+class AssistantMessage(BaseModel):
+    role: str  # "user" | "assistant"
+    content: str
+
+
+class AssistantChatRequest(BaseModel):
+    message: str
+    history: List[AssistantMessage] = Field(default_factory=list)
+    profile: Optional[CitizenProfile] = None
+    scheme_slug: Optional[str] = None
+
+
+class AssistantSuggestedScheme(BaseModel):
+    slug: str
+    name: str
+    level: str
+    state: str
+    category: Optional[str] = None
+    score: Optional[int] = None
+    reason: str
+    benefits: Optional[str] = None
+    official_link: Optional[str] = None
+
+
+class AssistantChatResponse(BaseModel):
+    reply: str
+    suggested_schemes: List[AssistantSuggestedScheme] = Field(default_factory=list)
+    extracted_profile: Optional[CitizenProfile] = None
+    quick_replies: List[str] = Field(default_factory=list)
+    mode: str = "smart-rag"
+

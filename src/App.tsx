@@ -8,6 +8,9 @@ import Results from "@/pages/Results";
 import Explorer from "@/pages/Explorer";
 import DemoProfiles from "@/pages/DemoProfiles";
 import Admin from "@/pages/Admin";
+import Assistant from "@/pages/Assistant";
+import { AssistantProvider } from "@/components/assistant/AssistantContext";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 
 function NotFound() {
   return (
@@ -32,22 +35,26 @@ function NotFound() {
 
 export default function App() {
   return (
-    <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <Header />
-      <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/find-schemes" element={<FindSchemes />} />
-          <Route path="/results" element={<Results />} />
-          <Route path="/schemes" element={<Explorer />} />
-          <Route path="/demo-profiles" element={<DemoProfiles />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
-      {/* Toaster mounts once; toast() calls come from anywhere */}
-      <Toaster />
-    </div>
+    <AssistantProvider>
+      <div className="flex min-h-svh flex-col bg-background text-foreground">
+        <Header />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/find-schemes" element={<FindSchemes />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/results" element={<Results />} />
+            <Route path="/schemes" element={<Explorer />} />
+            <Route path="/demo-profiles" element={<DemoProfiles />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+        <Footer />
+        <AssistantWidget />
+        {/* Toaster mounts once; toast() calls come from anywhere */}
+        <Toaster />
+      </div>
+    </AssistantProvider>
   );
 }

@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 const NAV_LINKS = [
   { to: "/", label: "Home", testid: "header-nav-link-home" },
   { to: "/find-schemes", label: "Find Schemes", testid: "header-nav-link-find" },
+  { to: "/assistant", label: "AI Assistant", testid: "header-nav-link-assistant" },
   { to: "/schemes", label: "Browse Schemes", testid: "header-nav-link-browse" },
   { to: "/demo-profiles", label: "Demo Profiles", testid: "header-nav-link-demo" },
 ];

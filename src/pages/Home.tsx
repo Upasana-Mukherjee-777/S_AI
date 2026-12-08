@@ -15,6 +15,7 @@ import {
   ListChecks,
   UserRoundSearch,
   FileCheck2,
+  Sparkles,
 } from "lucide-react";
 import { apiGet, apiPost } from "@/lib/api";
 import type { DatasetMeta, RecommendationResponse } from "@/lib/types";
@@ -103,6 +104,10 @@ export default function Home() {
               <Link to="/find-schemes" data-testid="hero-cta-find" className={buttonVariants({ size: "lg", className: "gap-2 bg-teal-600 hover:bg-teal-500" })}>
                 Find My Schemes
                 <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link to="/assistant" data-testid="hero-cta-assistant" className={buttonVariants({ variant: "outline", size: "lg", className: "gap-2 border-teal-400/50 bg-teal-500/15 text-teal-100 hover:bg-teal-500/25 hover:text-white" })}>
+                <Sparkles className="h-4 w-4" aria-hidden />
+                Ask AI Assistant
               </Link>
               <Link to="/schemes" data-testid="hero-cta-browse" className={buttonVariants({ variant: "outline", size: "lg", className: "gap-2 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white" })}>
                 <Search className="h-4 w-4" aria-hidden />

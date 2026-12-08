@@ -128,3 +128,36 @@ export interface DatasetReport {
   source_url: string;
   bundled_file_available: boolean;
 }
+
+export interface AssistantMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface AssistantChatRequest {
+  message: string;
+  history: AssistantMessage[];
+  profile: CitizenProfile | null;
+  scheme_slug?: string | null;
+}
+
+export interface AssistantSuggestedScheme {
+  slug: string;
+  name: string;
+  level: string;
+  state: string;
+  category: string | null;
+  score: number | null;
+  reason: string;
+  benefits: string | null;
+  official_link: string | null;
+}
+
+export interface AssistantChatResponse {
+  reply: string;
+  suggested_schemes: AssistantSuggestedScheme[];
+  extracted_profile: CitizenProfile | null;
+  quick_replies: string[];
+  mode: string;
+}
+
