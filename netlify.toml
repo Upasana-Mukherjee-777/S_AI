@@ -1,0 +1,46 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Proxy standard FastAPI endpoints to the hosted backend on the same origin
+[[redirects]]
+  from = "/api/meta"
+  to = "https://sahayak-ai-schemes-1.onrender.com/api/meta"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/schemes"
+  to = "https://sahayak-ai-schemes-1.onrender.com/api/schemes"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/schemes/*"
+  to = "https://sahayak-ai-schemes-1.onrender.com/api/schemes/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/recommendations"
+  to = "https://sahayak-ai-schemes-1.onrender.com/api/recommendations"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/admin/*"
+  to = "https://sahayak-ai-schemes-1.onrender.com/api/admin/:splat"
+  status = 200
+  force = true
+
+# SPA fallback for React Router routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,13 +1,16 @@
-// Typed fetch layer over the FastAPI backend. Uses VITE_API_BASE when set;
-// on localhost/127.0.0.1 uses relative "/api" (local FastAPI / Vite proxy to :8001),
-// otherwise falls back to the hosted Render backend URL.
-const isLocalOrigin =
+// Typed fetch layer over the FastAPI / Netlify backend. Uses VITE_API_BASE when set;
+// on localhost/127.0.0.1 or Netlify hosts uses relative "/api" (Vite proxy, local FastAPI,
+// or netlify.toml + Netlify Functions), otherwise falls back to the hosted Render backend URL.
+const isSameOriginApiHost =
   typeof window !== "undefined" &&
-  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+  (window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1" ||
+    window.location.hostname.endsWith(".netlify.app") ||
+    window.location.hostname.endsWith(".netlify.live"));
 
 const BASE =
   import.meta.env.VITE_API_BASE ||
-  (isLocalOrigin ? "/api" : "https://sahayak-ai-schemes-1.onrender.com/api");
+  (isSameOriginApiHost ? "/api" : "https://sahayak-ai-schemes-1.onrender.com/api");
 
 // Fields are declared, not constructor parameter properties: tsconfig sets
 // erasableSyntaxOnly, which rejects `constructor(readonly status: number)`.
