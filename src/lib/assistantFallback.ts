@@ -15,6 +15,8 @@ const STATE_ALIASES: Record<string, string> = {
   "arunachal pradesh": "Arunachal Pradesh",
   assam: "Assam",
   bihar: "Bihar",
+  "बिहार": "Bihar",
+  "বিহার": "Bihar",
   chhattisgarh: "Chhattisgarh",
   cg: "Chhattisgarh",
   goa: "Goa",
@@ -23,6 +25,9 @@ const STATE_ALIASES: Record<string, string> = {
   "himachal pradesh": "Himachal Pradesh",
   hp: "Himachal Pradesh",
   jharkhand: "Jharkhand",
+  "झारखंड": "Jharkhand",
+  "ঝাড়খণ্ড": "Jharkhand",
+  "ঝাড়খণ্ড": "Jharkhand",
   karnataka: "Karnataka",
   kerala: "Kerala",
   "madhya pradesh": "Madhya Pradesh",
@@ -45,7 +50,11 @@ const STATE_ALIASES: Record<string, string> = {
   up: "Uttar Pradesh",
   uttarakhand: "Uttarakhand",
   "west bengal": "West Bengal",
+  bengal: "West Bengal",
   wb: "West Bengal",
+  "पश्चिम बंगाल": "West Bengal",
+  "পশ্চিমবঙ্গ": "West Bengal",
+  "বাংলা": "West Bengal",
   delhi: "Delhi",
   "new delhi": "Delhi",
   "jammu and kashmir": "Jammu and Kashmir",
@@ -103,6 +112,9 @@ function escapeRegex(value: string): string {
 }
 
 function matchWord(text: string, term: string): boolean {
+  if (/[^\x00-\x7F]/.test(term)) {
+    return text.toLowerCase().includes(term.toLowerCase());
+  }
   return new RegExp(`\\b${escapeRegex(term.toLowerCase())}\\b`, "i").test(text);
 }
 
@@ -271,6 +283,20 @@ function formatSchemeAnswer(scheme: SchemeDetail, message: string): string {
 }
 
 const HINGLISH_MAP: Record<string, string> = {
+  "ছাত্র": "student scholarship",
+  "ছাত্রী": "student female scholarship",
+  "বৃত্তি": "scholarship",
+  "কৃষক": "farmer agriculture",
+  "স্বাস্থ্য": "health medical",
+  "পেনশন": "pension",
+  "বাড়ি": "housing",
+  "ব্যবসা": "business loan",
+  "छात्र": "student scholarship",
+  "छात्रवृत्ति": "scholarship",
+  "किसान": "farmer agriculture",
+  "स्वास्थ्य": "health medical",
+  "पेंशन": "pension",
+  "आवास": "housing",
   kisan: "farmer",
   krishi: "agriculture",
   chhatravritti: "scholarship",
@@ -293,7 +319,11 @@ const HINGLISH_MAP: Record<string, string> = {
 function normalizeHinglish(text: string): string {
   let out = text;
   for (const [src, dst] of Object.entries(HINGLISH_MAP)) {
-    out = out.replace(new RegExp(`\\b${src}\\b`, "gi"), `${src} ${dst}`);
+    if (/[^\x00-\x7F]/.test(src)) {
+      if (out.includes(src)) out += ` ${dst}`;
+    } else {
+      out = out.replace(new RegExp(`\\b${src}\\b`, "gi"), `${src} ${dst}`);
+    }
   }
   return out;
 }

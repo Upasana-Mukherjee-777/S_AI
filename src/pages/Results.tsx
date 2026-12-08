@@ -10,6 +10,7 @@ import {
   Info,
 } from "lucide-react";
 import { apiPost } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 import type { RecommendationResponse, CitizenProfile } from "@/lib/types";
 import { loadProfile, getDemoName } from "@/lib/options";
 import { SchemeCard } from "@/components/schemes/SchemeCard";
@@ -31,6 +32,7 @@ const UNSPECIFIED = "all";
 export default function Results() {
   const profile = loadProfile();
   const demoName = getDemoName();
+  const { t } = useLanguage();
   const [levelFilter, setLevelFilter] = useState(UNSPECIFIED);
   const [categoryFilter, setCategoryFilter] = useState(UNSPECIFIED);
   const [stateFilter, setStateFilter] = useState(UNSPECIFIED);
@@ -103,7 +105,7 @@ export default function Results() {
                   Demo results for <em className="text-teal-700 not-italic">{demoName}</em> (example profile)
                 </span>
               ) : (
-                "Your recommendations"
+                t("resultsTitle")
               )}
             </h1>
           </div>
@@ -117,11 +119,11 @@ export default function Results() {
         <div className="flex gap-2">
           <Link to="/find-schemes" data-testid="results-edit-profile-button">
             <Button variant="outline" className="gap-2">
-              <ArrowLeft className="h-4 w-4" aria-hidden /> Modify profile
+              <ArrowLeft className="h-4 w-4" aria-hidden /> {t("resultsModify")}
             </Button>
           </Link>
           <Button variant="secondary" className="gap-2" data-testid="results-rerun-button" onClick={() => recs.refetch()}>
-            <RefreshCw className="h-4 w-4" aria-hidden /> Rerun
+            <RefreshCw className="h-4 w-4" aria-hidden /> {t("resultsRerun")}
           </Button>
         </div>
       </div>

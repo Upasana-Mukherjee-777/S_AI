@@ -43,6 +43,8 @@ STATE_ALIASES: Dict[str, str] = {
     "arunachal pradesh": "Arunachal Pradesh",
     "assam": "Assam",
     "bihar": "Bihar",
+    "बिहार": "Bihar",
+    "বিহার": "Bihar",
     "chhattisgarh": "Chhattisgarh",
     "cg": "Chhattisgarh",
     "goa": "Goa",
@@ -51,6 +53,9 @@ STATE_ALIASES: Dict[str, str] = {
     "himachal pradesh": "Himachal Pradesh",
     "hp": "Himachal Pradesh",
     "jharkhand": "Jharkhand",
+    "झारखंड": "Jharkhand",
+    "ঝাড়খণ্ড": "Jharkhand",
+    "ঝাড়খণ্ড": "Jharkhand",
     "karnataka": "Karnataka",
     "kerala": "Kerala",
     "madhya pradesh": "Madhya Pradesh",
@@ -73,7 +78,11 @@ STATE_ALIASES: Dict[str, str] = {
     "up": "Uttar Pradesh",
     "uttarakhand": "Uttarakhand",
     "west bengal": "West Bengal",
+    "bengal": "West Bengal",
     "wb": "West Bengal",
+    "पश्चिम बंगाल": "West Bengal",
+    "পশ্চিমবঙ্গ": "West Bengal",
+    "বাংলা": "West Bengal",
     "delhi": "Delhi",
     "new delhi": "Delhi",
     "jammu and kashmir": "Jammu and Kashmir",
@@ -119,6 +128,46 @@ SUPPORT_SYNONYMS: Dict[str, List[str]] = {
 }
 
 HINGLISH_MAP: Dict[str, str] = {
+    "ছাত্র": "student scholarship",
+    "ছাত্রী": "student female scholarship",
+    "শিক্ষা": "education scholarship",
+    "বৃত্তি": "scholarship",
+    "স্কলারশিপ": "scholarship",
+    "পড়াশোনা": "education",
+    "কৃষক": "farmer agriculture",
+    "চাষি": "farmer agriculture",
+    "চাষ": "agriculture crop",
+    "ফসল": "crop",
+    "স্বাস্থ্য": "health medical",
+    "চিকিৎসা": "medical hospital",
+    "বিমা": "insurance",
+    "মহিলা": "women",
+    "পেনশন": "pension",
+    "বৃদ্ধ": "senior citizen pension",
+    "বাড়ি": "housing",
+    "ঘর": "housing",
+    "ব্যবসা": "business loan",
+    "ঋণ": "loan",
+    "প্রতিবন্ধী": "disability",
+    "রেশন": "ration food",
+    "छात्र": "student scholarship",
+    "छात्रा": "student female scholarship",
+    "छात्रवृत्ति": "scholarship",
+    "पढ़ाई": "education",
+    "किसान": "farmer agriculture",
+    "खेती": "agriculture crop",
+    "स्वास्थ्य": "health medical",
+    "इलाज": "medical treatment",
+    "बीमा": "insurance",
+    "महिला": "women",
+    "पेंशन": "pension",
+    "बुजुर्ग": "senior citizen",
+    "घर": "housing",
+    "आवास": "housing",
+    "व्यवसाय": "business",
+    "ऋण": "loan",
+    "रोजगार": "employment",
+    "दिव्यांग": "disability",
     "kisan": "farmer",
     "krishi": "agriculture",
     "chhatravritti": "scholarship",
@@ -211,6 +260,8 @@ STOP_WORDS = {
 
 
 def _match_word(text: str, term: str) -> bool:
+    if any(ord(ch) > 127 for ch in term):
+        return term.lower() in text.lower()
     return bool(re.search(r"\b" + re.escape(term.lower()) + r"\b", text.lower()))
 
 
@@ -446,7 +497,11 @@ def _search_schemes_by_query(
 def _normalize_hinglish(text: str) -> str:
     words = text
     for src, dst in HINGLISH_MAP.items():
-        words = re.sub(r"\b" + re.escape(src) + r"\b", f"{src} {dst}", words, flags=re.IGNORECASE)
+        if any(ord(ch) > 127 for ch in src):
+            if src in words:
+                words = f"{words} {dst}"
+        else:
+            words = re.sub(r"\b" + re.escape(src) + r"\b", f"{src} {dst}", words, flags=re.IGNORECASE)
     return words
 
 

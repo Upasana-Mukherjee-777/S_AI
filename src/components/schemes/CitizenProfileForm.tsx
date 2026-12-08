@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { apiGet } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 import type { CitizenProfile, DatasetMeta } from "@/lib/types";
 import {
   DISABILITY_TYPES,
@@ -72,6 +73,7 @@ function optionalLabel(v: string | undefined, placeholder: string): string {
 }
 
 export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", onValid }: Props) {
+  const { t } = useLanguage();
   const [form, setForm] = useState<FormState>(() => toFormState(initial));
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -149,7 +151,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {/* State / UT */}
         <div className="space-y-1.5">
-          <Label htmlFor="profile-state">State or Union Territory *</Label>
+          <Label htmlFor="profile-state">{t("formState")}</Label>
           <Select value={form.state} onValueChange={(v: string) => set("state", v)}>
             <SelectTrigger id="profile-state" data-testid="profile-state-select" aria-label="State or Union Territory">
               <SelectValue>{optionalLabel(form.state, meta.isLoading ? "Loading states…" : "Select your state / UT")}</SelectValue>
@@ -172,7 +174,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
 
         {/* Age */}
         <div className="space-y-1.5">
-          <Label htmlFor="profile-age">Age *</Label>
+          <Label htmlFor="profile-age">{t("formAge")}</Label>
           <Input
             id="profile-age"
             type="number"
@@ -189,7 +191,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
 
         {/* Gender */}
         <div className="space-y-1.5">
-          <Label htmlFor="profile-gender">Gender (optional)</Label>
+          <Label htmlFor="profile-gender">{t("formGender")}</Label>
           <Select value={form.gender} onValueChange={(v: string) => set("gender", v)}>
             <SelectTrigger id="profile-gender" data-testid="profile-gender-select">
               <SelectValue>{optionalLabel(form.gender, "Any / Prefer not to say")}</SelectValue>
@@ -205,7 +207,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
 
         {/* Education */}
         <div className="space-y-1.5">
-          <Label htmlFor="profile-education">Education level (optional)</Label>
+          <Label htmlFor="profile-education">{t("formEducation")}</Label>
           <Select value={form.education} onValueChange={(v: string) => set("education", v)}>
             <SelectTrigger id="profile-education" data-testid="profile-education-select">
               <SelectValue>{optionalLabel(form.education, "Any / Not specified")}</SelectValue>
@@ -221,7 +223,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
 
         {/* Occupation */}
         <div className="space-y-1.5">
-          <Label htmlFor="profile-occupation">Occupation / beneficiary group (optional)</Label>
+          <Label htmlFor="profile-occupation">{t("formOccupation")}</Label>
           <Select value={form.occupation} onValueChange={(v: string) => set("occupation", v)}>
             <SelectTrigger id="profile-occupation" data-testid="profile-occupation-select">
               <SelectValue>{optionalLabel(form.occupation, "Any / Not specified")}</SelectValue>
@@ -237,7 +239,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
 
         {/* Income */}
         <div className="space-y-1.5">
-          <Label htmlFor="profile-income">Annual household income (optional)</Label>
+          <Label htmlFor="profile-income">{t("formIncome")}</Label>
           <Select value={form.income} onValueChange={(v: string) => set("income", v)}>
             <SelectTrigger id="profile-income" data-testid="profile-income-select">
               <SelectValue>{optionalLabel(form.income, "Any / Prefer not to say")}</SelectValue>
@@ -253,7 +255,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
 
         {/* Residence */}
         <div className="space-y-1.5">
-          <Label htmlFor="profile-residence">Residence (optional)</Label>
+          <Label htmlFor="profile-residence">{t("formResidence")}</Label>
           <Select value={form.residence} onValueChange={(v: string) => set("residence", v)}>
             <SelectTrigger id="profile-residence" data-testid="profile-residence-select">
               <SelectValue>{optionalLabel(form.residence, "Any / Not specified")}</SelectValue>
@@ -269,7 +271,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
 
         {/* Social category */}
         <div className="space-y-1.5">
-          <Label htmlFor="profile-category">Social category (optional)</Label>
+          <Label htmlFor="profile-category">{t("formCategory")}</Label>
           <Select value={form.category} onValueChange={(v: string) => set("category", v)}>
             <SelectTrigger id="profile-category" data-testid="profile-category-select">
               <SelectValue>{optionalLabel(form.category, "Any / Not specified")}</SelectValue>
@@ -294,7 +296,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
             data-testid="profile-disability-checkbox"
           />
           <span className="text-sm font-medium text-slate-700">
-            I am a person with a disability (optional — improves disability-welfare matching)
+            {t("formDisability")}
           </span>
         </label>
         {form.hasDisability && (
@@ -318,7 +320,7 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
       {/* Support types */}
       <fieldset>
         <legend className="text-sm font-semibold text-slate-900">
-          What kind of support are you looking for? <span className="font-normal text-slate-500">(select up to 8)</span> *
+          {t("formSupport")}
         </legend>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" data-testid="profile-support-grid">
           {SUPPORT_TYPES.map((type) => (
@@ -338,13 +340,11 @@ export function CitizenProfileForm({ initial, submitLabel = "Find My Schemes", o
       {/* Privacy notice + actions */}
       <div className="flex flex-col gap-4 rounded-lg border border-teal-200 bg-teal-50 p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-teal-900" data-testid="profile-privacy-note">
-          <strong className="font-semibold">Privacy:</strong> we never ask for Aadhaar, bank
-          details, exact address or documents, and your answers are not stored on our servers —
-          they stay in this browser tab.
+          <strong className="font-semibold">{t("footerPrivacyLabel")}</strong> {t("privacyShort")}
         </p>
         <div className="flex shrink-0 gap-2">
           <Button type="button" variant="ghost" onClick={handleReset} data-testid="profile-form-reset-button">
-            Clear
+            {t("formReset")}
           </Button>
           <Button type="submit" data-testid="profile-form-submit-button" className="gap-2">
             {meta.isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Bot, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import { AssistantPanel } from "@/components/assistant/AssistantPanel";
+import { useLanguage } from "@/lib/i18n";
 import { loadProfile, saveProfile } from "@/lib/options";
 import type { CitizenProfile } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 
 export default function Assistant() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [profile, setProfile] = useState<CitizenProfile | null>(() => loadProfile());
 
   const handleOpenResults = () => {
@@ -23,14 +25,13 @@ export default function Assistant() {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-800">
             <Bot className="h-3.5 w-3.5" aria-hidden />
-            Conversational Advisor
+            {t("assistantPageBadge")}
           </span>
           <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-slate-900">
-            Sahayak AI Assistant
+            {t("assistantTitle")}
           </h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Tell the assistant about yourself in plain English — your state, age, occupation, or
-            the support you need — and get instant, explainable matches from the welfare scheme catalogue.
+            {t("assistantPageSubtitle")}
           </p>
         </div>
       </div>
@@ -45,7 +46,7 @@ export default function Assistant() {
             <div className="flex items-center gap-2">
               <UserCheck className="h-4 w-4 text-teal-600" aria-hidden />
               <h2 className="font-heading text-base font-bold text-slate-900">
-                Detected Citizen Profile
+                {t("assistantSidebarTitle")}
               </h2>
             </div>
             {profile ? (
@@ -97,14 +98,13 @@ export default function Assistant() {
                   onClick={handleOpenResults}
                   className="mt-3 w-full gap-2 bg-teal-600 text-white hover:bg-teal-500"
                 >
-                  Open Full Ranked Results
+                  {t("assistantViewRanked")}
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Button>
               </div>
             ) : (
               <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                As you chat with the assistant, your state, age, occupation, and needs are detected
-                automatically so you can jump straight to a full ranked list.
+                {t("assistantSidebarEmpty")}
               </p>
             )}
           </div>
@@ -112,7 +112,7 @@ export default function Assistant() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-teal-600" aria-hidden />
-              <h2 className="font-heading text-base font-bold text-slate-900">What you can ask</h2>
+              <h2 className="font-heading text-base font-bold text-slate-900">{t("assistantTipsTitle")}</h2>
             </div>
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
               <li>• Describe your profile: &ldquo;I am a 24-year-old SC entrepreneur in Maharashtra seeking business loans.&rdquo;</li>
@@ -124,11 +124,10 @@ export default function Assistant() {
           <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 text-xs leading-relaxed text-teal-900">
             <div className="flex items-center gap-1.5 font-semibold">
               <ShieldCheck className="h-4 w-4 text-teal-700" aria-hidden />
-              Privacy Guarantee
+              {t("assistantPrivacyTitle")}
             </div>
             <p className="mt-1">
-              Never enter Aadhaar numbers, bank account details, or phone numbers. Recommendations
-              are preliminary — always verify on official government portals.
+              {t("privacyShort")}
             </p>
           </div>
         </aside>

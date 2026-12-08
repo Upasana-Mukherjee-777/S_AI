@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { Landmark, ExternalLink } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 export default function Footer() {
+  const { t } = useLanguage();
   return (
-    <footer className="bg-[#081A2E] text-slate-300">
+    <footer className="bg-[#081A2E] text-slate-300 print:hidden">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
@@ -14,32 +16,28 @@ export default function Footer() {
               <span className="font-heading text-lg font-bold text-white">Sahayak AI</span>
             </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
-              A citizen-friendly discovery tool for Indian government welfare schemes, built for a
-              youth hackathon. Sahayak AI ranks schemes from a public catalogue using text matching
-              against your profile — it never decides eligibility and does not replace official
-              government processes.
+              {t("footerAbout")}
             </p>
             <p data-testid="footer-privacy-notice" className="mt-4 max-w-md rounded-lg border border-teal-800/60 bg-teal-900/30 p-3 text-xs leading-relaxed text-teal-100">
-              <strong className="font-semibold text-white">Privacy:</strong> Sahayak AI does not ask
-              for Aadhaar, bank details or documents, and does not store your profile on any server.
-              Your answers stay in this browser tab and are used only to compute recommendations.
+              <strong className="font-semibold text-white">{t("footerPrivacyLabel")}</strong>{" "}
+              {t("footerPrivacyText")}
             </p>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Explore</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">{t("footerExplore")}</h3>
             <ul className="mt-4 space-y-2 text-sm">
-              <li><Link to="/find-schemes" data-testid="footer-link-find" className="hover:text-teal-300 transition-colors duration-150">Find My Schemes</Link></li>
-              <li><Link to="/visual-guide" data-testid="footer-link-visual" className="hover:text-teal-300 transition-colors duration-150">Easy Visual Guide</Link></li>
-              <li><Link to="/assistant" data-testid="footer-link-assistant" className="hover:text-teal-300 transition-colors duration-150">AI Assistant</Link></li>
-              <li><Link to="/schemes" data-testid="footer-link-browse" className="hover:text-teal-300 transition-colors duration-150">Browse All Schemes</Link></li>
-              <li><Link to="/demo-profiles" data-testid="footer-link-demo" className="hover:text-teal-300 transition-colors duration-150">Demo Profiles</Link></li>
-              <li><Link to="/admin" data-testid="footer-link-admin" className="hover:text-teal-300 transition-colors duration-150">Admin &amp; Data Import</Link></li>
+              <li><Link to="/find-schemes" data-testid="footer-link-find" className="hover:text-teal-300 transition-colors duration-150">{t("navFind")}</Link></li>
+              <li><Link to="/visual-guide" data-testid="footer-link-visual" className="hover:text-teal-300 transition-colors duration-150">{t("navVisualGuide")}</Link></li>
+              <li><Link to="/assistant" data-testid="footer-link-assistant" className="hover:text-teal-300 transition-colors duration-150">{t("navAssistant")}</Link></li>
+              <li><Link to="/schemes" data-testid="footer-link-browse" className="hover:text-teal-300 transition-colors duration-150">{t("navBrowse")}</Link></li>
+              <li><Link to="/demo-profiles" data-testid="footer-link-demo" className="hover:text-teal-300 transition-colors duration-150">{t("navDemo")}</Link></li>
+              <li><Link to="/admin" data-testid="footer-link-admin" className="hover:text-teal-300 transition-colors duration-150">{t("navAdmin")}</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Data sources</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">{t("footerSources")}</h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <a

@@ -30,7 +30,7 @@ export default function Header() {
             <span className="block font-heading text-lg font-bold tracking-tight text-slate-900">
               Sahayak AI
             </span>
-            <span className="hidden text-xs text-slate-500 sm:block">Government Welfare Scheme Advisor</span>
+            <span className="hidden text-xs text-slate-500 sm:block">{t("brandSubtitle")}</span>
           </span>
         </Link>
 

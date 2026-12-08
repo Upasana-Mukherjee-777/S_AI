@@ -76,11 +76,32 @@ export default function Home() {
     staleTime: 60 * 1000,
   });
 
+  const steps = [
+    {
+      icon: UserRoundSearch,
+      title: t("step1Title"),
+      body: t("step1Body"),
+      testid: "how-it-works-step-1",
+    },
+    {
+      icon: ListChecks,
+      title: t("step2Title"),
+      body: t("step2Body"),
+      testid: "how-it-works-step-2",
+    },
+    {
+      icon: FileCheck2,
+      title: t("step3Title"),
+      body: t("step3Body"),
+      testid: "how-it-works-step-3",
+    },
+  ];
+
   const statsLoaded = meta.isSuccess;
   const statItems = [
-    { label: "Schemes in catalogue", value: statsLoaded ? meta.data.total_schemes.toLocaleString("en-IN") : "—", testid: "hero-stat-schemes" },
-    { label: "Central schemes", value: statsLoaded ? meta.data.central_schemes.toLocaleString("en-IN") : "—", testid: "hero-stat-central" },
-    { label: "States & UTs covered", value: statsLoaded ? String(meta.data.states.length) : "—", testid: "hero-stat-states" },
+    { label: t("statCatalogue"), value: statsLoaded ? meta.data.total_schemes.toLocaleString("en-IN") : "—", testid: "hero-stat-schemes" },
+    { label: t("statCentral"), value: statsLoaded ? meta.data.central_schemes.toLocaleString("en-IN") : "—", testid: "hero-stat-central" },
+    { label: t("statStates"), value: statsLoaded ? String(meta.data.states.length) : "—", testid: "hero-stat-states" },
   ];
 
   const simPersona = DEMO_PROFILES.find((p) => p.id === simulatorPersona) ?? null;
@@ -135,9 +156,9 @@ export default function Home() {
           {/* Live match simulator */}
           <motion.div {...fadeUp} className="lg:col-span-5" data-testid="hero-simulator">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-              <h2 className="font-heading text-lg font-bold">Try a live match preview</h2>
+              <h2 className="font-heading text-lg font-bold">{t("simTitle")}</h2>
               <p className="mt-1 text-sm text-slate-300">
-                Pick an example citizen — the real ranking engine runs on the loaded catalogue.
+                {t("simSubtitle")}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {DEMO_PROFILES.slice(0, 3).map((p) => (
@@ -162,11 +183,11 @@ export default function Home() {
 
               <div className="mt-5 min-h-[140px] rounded-xl bg-[#081A2E]/70 p-4" data-testid="hero-simulator-result-panel">
                 {!simulatorPersona && (
-                  <p className="text-sm text-slate-400">Choose a profile above to see the top text matches appear here.</p>
+                  <p className="text-sm text-slate-400">{t("simPlaceholder")}</p>
                 )}
                 {simulator.isFetching && (
                   <p className="flex items-center gap-2 text-sm text-teal-300" data-testid="hero-simulator-loading">
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Matching against the catalogue…
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {t("simLoading")}
                   </p>
                 )}
                 {simulator.isError && (
@@ -177,7 +198,7 @@ export default function Home() {
                 {simulator.data && (
                   <div>
                     <p className="text-xs uppercase tracking-wider text-slate-400">
-                      Top text matches for {simPersona?.name}&apos;s profile
+                      {t("simTopMatches")} {simPersona?.name}
                     </p>
                     <ul className="mt-2 space-y-2" data-testid="hero-simulator-results">
                       {simulator.data.results.slice(0, 2).map((r) => (
@@ -199,7 +220,7 @@ export default function Home() {
                       }}
                       className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-300 hover:text-teal-200"
                     >
-                      See full results <ArrowRight className="h-4 w-4" aria-hidden />
+                      {t("simSeeFull")} <ArrowRight className="h-4 w-4" aria-hidden />
                     </button>
                   </div>
                 )}
@@ -214,9 +235,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
           <p className="text-sm leading-relaxed text-amber-900">
-            <strong>Important:</strong> recommendations are preliminary text-based matches, not
-            eligibility decisions. Sahayak AI is not a government website and makes no claim of
-            accuracy for real citizens. Verify every scheme on its official portal before acting.
+            <strong>{t("disclaimerImportant")}</strong> {t("disclaimerBanner")}
           </p>
         </div>
       </section>
@@ -225,7 +244,7 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <h2 className="font-heading text-3xl font-bold tracking-tight text-slate-900">{t("howItWorksTitle")}</h2>
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {STEPS.map((s) => (
+          {steps.map((s) => (
             <motion.div
               key={s.title}
               {...fadeUp}
@@ -259,14 +278,13 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="font-heading text-3xl font-bold tracking-tight text-slate-900">Demo mode</h2>
+              <h2 className="font-heading text-3xl font-bold tracking-tight text-slate-900">{t("demoModeTitle")}</h2>
               <p className="mt-2 max-w-2xl text-sm text-slate-600">
-                Five illustrative citizen profiles — results are always computed live from the
-                loaded catalogue, never hardcoded.
+                {t("demoModeSubtitle")}
               </p>
             </div>
             <Link to="/demo-profiles" data-testid="home-demo-link" className={buttonVariants({ variant: "outline", className: "gap-2" })}>
-              Open demo profiles <ArrowRight className="h-4 w-4" aria-hidden />
+              {t("demoOpenBtn")} <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -293,16 +311,12 @@ export default function Home() {
       {/* Data attribution */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-slate-200 bg-white p-8" data-testid="home-data-attribution">
-          <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-900">Where the data comes from</h2>
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-900">{t("dataTitle")}</h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
-            The catalogue is a community-maintained snapshot of the{" "}
+            {t("dataBody")}{" "}
             <a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline">
-              MyScheme.gov.in portal <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-            </a>{" "}
-            published under the Apache-2.0 licence (dataset version noted 15 Aug 2026). Sahayak AI
-            does not invent schemes or eligibility criteria — anything missing in the source data is
-            shown as missing. Government information changes frequently; always confirm on the
-            official portal.
+              MyScheme.gov.in <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
           </p>
           {meta.isSuccess && (
             <p className="mt-3 text-xs text-slate-400" data-testid="home-data-updated">

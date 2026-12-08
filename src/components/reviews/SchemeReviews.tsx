@@ -142,7 +142,7 @@ export function SchemeReviews({
         <div>
           <h4 className="font-heading text-base font-bold text-slate-900">{t("reviewsTitle")}</h4>
           <p className="text-xs text-slate-500">
-            Community feedback — unverified citizen experiences, separate from official government rules.
+            {t("reviewsSubtitle")}
           </p>
         </div>
         {reviews.length > 0 && (
@@ -158,7 +158,7 @@ export function SchemeReviews({
       <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-600">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden />
         <span>
-          <strong>Citizen Experiences Only:</strong> Reviews below reflect individual users&apos; personal experiences and are <strong>not official government eligibility statements</strong>.
+          {t("reviewsNotice")}
         </span>
       </div>
 
@@ -179,7 +179,7 @@ export function SchemeReviews({
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-normal text-teal-800">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-              Never share Aadhaar, bank, or phone numbers
+              {t("privacyShort")}
             </span>
           </div>
 

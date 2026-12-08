@@ -85,7 +85,7 @@ export function AssistantPanel({
 }: AssistantPanelProps) {
   const navigate = useNavigate();
   const { pendingLaunch, clearPendingLaunch } = useAssistant();
-  const { lang, speechLocale, t } = useLanguage();
+  const { lang, speechLocale, t, assistantStarters } = useLanguage();
   const [profile, setProfile] = useState<CitizenProfile | null>(() => loadProfile());
   const [activeSchemeSlug, setActiveSchemeSlug] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -99,11 +99,20 @@ export function AssistantPanel({
     {
       id: "welcome",
       role: "assistant",
-      content:
-        "Namaste! I am your **Sahayak AI Assistant**. Describe your situation (state, age, occupation, and support needed) or ask about any scheme's eligibility, benefits, and required documents.",
-      quickReplies: DEFAULT_STARTERS,
+      content: t("assistantWelcome"),
+      quickReplies: assistantStarters,
     },
   ]);
+
+  useEffect(() => {
+    setTurns((prev) =>
+      prev.map((turn) =>
+        turn.id === "welcome"
+          ? { ...turn, content: t("assistantWelcome"), quickReplies: assistantStarters }
+          : turn,
+      ),
+    );
+  }, [lang, t, assistantStarters]);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -280,7 +289,7 @@ export function AssistantPanel({
       <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs text-slate-600">
           <ShieldCheck className="h-3.5 w-3.5 text-teal-600" aria-hidden />
-          <span>Private mode — no Aadhaar or personal IDs needed</span>
+          <span>{t("privacyShort")}</span>
         </div>
         <Button
           type="button"
@@ -291,7 +300,7 @@ export function AssistantPanel({
           className="h-7 gap-1 px-2 text-xs text-slate-600 hover:text-slate-900"
         >
           <RotateCcw className="h-3 w-3" aria-hidden />
-          Reset
+          {t("assistantReset")}
         </Button>
       </div>
 
@@ -303,7 +312,7 @@ export function AssistantPanel({
         >
           <div className="flex flex-wrap items-center gap-1.5 text-teal-900">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-teal-600" aria-hidden />
-            <span className="font-semibold">Active profile:</span>
+            <span className="font-semibold">{t("assistantActiveProfile")}</span>
             <span>
               {[
                 profile.state !== "All" ? profile.state : "All India",
@@ -322,7 +331,7 @@ export function AssistantPanel({
             data-testid="assistant-apply-profile-btn"
             className="h-7 gap-1 bg-teal-700 px-2.5 text-xs text-white hover:bg-teal-600"
           >
-            View Ranked Results
+            {t("assistantViewRanked")}
             <ArrowRight className="h-3 w-3" aria-hidden />
           </Button>
         </div>
@@ -458,7 +467,7 @@ export function AssistantPanel({
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B2545] text-white">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
             </span>
-            <span>Searching welfare scheme catalogue…</span>
+            <span>{t("assistantSearching")}</span>
           </div>
         )}
       </div>
@@ -501,7 +510,7 @@ export function AssistantPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Ask about schemes, eligibility, documents…"
+          placeholder={t("assistantPlaceholder")}
           aria-label="Message Sahayak AI Assistant"
           data-testid="assistant-input"
           className="max-h-24 min-h-[38px] flex-1 resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
@@ -514,7 +523,7 @@ export function AssistantPanel({
           className="h-[38px] shrink-0 gap-1.5 bg-teal-600 px-3.5 text-white hover:bg-teal-500"
         >
           <Send className="h-4 w-4" aria-hidden />
-          <span className="sr-only sm:not-sr-only">Send</span>
+          <span className="sr-only sm:not-sr-only">{t("assistantSend")}</span>
         </Button>
       </form>
 

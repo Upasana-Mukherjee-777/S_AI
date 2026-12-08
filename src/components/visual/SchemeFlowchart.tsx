@@ -43,7 +43,7 @@ function extractAgeBadge(text: string): string | null {
 }
 
 export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProps) {
-  const { t, speechLocale } = useLanguage();
+  const { t, translateDoc, speechLocale } = useLanguage();
   const [speaking, setSpeaking] = useState(false);
   const [selectedStep, setSelectedStep] = useState<number>(1);
 
@@ -68,16 +68,16 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
   const steps = [
     {
       num: 0,
-      shortLabel: "START",
-      question: "Start Here",
+      shortLabel: t("nodeStart"),
+      question: t("qStart"),
       icon: PlayCircle,
       color: "border-slate-300 bg-slate-100 text-slate-800",
-      body: `Scheme: ${scheme.name} (${isCentral ? "Central Government — All India" : scheme.state}).`,
+      body: `${scheme.name} (${isCentral ? "Central Government — All India" : scheme.state}).`,
     },
     {
       num: 1,
-      shortLabel: "Eligibility",
-      question: "1. Who can apply?",
+      shortLabel: t("nodeEligibility"),
+      question: t("q1Who"),
       icon: UserCheck,
       color: "border-sky-300 bg-sky-50 text-sky-900",
       body:
@@ -86,8 +86,8 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
     },
     {
       num: 2,
-      shortLabel: "Documents",
-      question: "3. What documents are required?",
+      shortLabel: t("nodeDocuments"),
+      question: t("q3Docs"),
       icon: CheckCircle2,
       color: "border-amber-300 bg-amber-50 text-amber-900",
       body:
@@ -96,16 +96,16 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
     },
     {
       num: 3,
-      shortLabel: "Portal / Office",
-      question: "4. Where should the applicant apply?",
+      shortLabel: t("nodePortal"),
+      question: t("q4Where"),
       icon: isOnline ? Globe : Store,
       color: "border-indigo-300 bg-indigo-50 text-indigo-900",
       body: whereToApply,
     },
     {
       num: 4,
-      shortLabel: "Fill Form",
-      question: "5. How does the application process work?",
+      shortLabel: t("nodeFillForm"),
+      question: t("q5Process"),
       icon: ClipboardCheck,
       color: "border-violet-300 bg-violet-50 text-violet-900",
       body:
@@ -114,8 +114,8 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
     },
     {
       num: 5,
-      shortLabel: "Submit",
-      question: "6. What happens after submission?",
+      shortLabel: t("nodeSubmit"),
+      question: t("q6After"),
       icon: Send,
       color: "border-cyan-300 bg-cyan-50 text-cyan-900",
       body:
@@ -125,8 +125,8 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
     },
     {
       num: 6,
-      shortLabel: "Track Status",
-      question: "7. How can the applicant check application status?",
+      shortLabel: t("nodeTrack"),
+      question: t("q7Track"),
       icon: FileSearch,
       color: "border-teal-300 bg-teal-50 text-teal-900",
       body: scheme.official_link
@@ -135,8 +135,8 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
     },
     {
       num: 7,
-      shortLabel: "Benefit",
-      question: "2. What benefits are available?",
+      shortLabel: t("nodeBenefit"),
+      question: t("q2Benefits"),
       icon: BadgeIndianRupee,
       color: "border-emerald-300 bg-emerald-50 text-emerald-900",
       body:
@@ -242,7 +242,7 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
                 className="h-8 gap-1 bg-white text-xs"
               >
                 <Printer className="h-3.5 w-3.5" aria-hidden />
-                Print
+                {t("printBtn")}
               </Button>
               <Button
                 type="button"
@@ -252,7 +252,7 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
                 className="h-8 gap-1 bg-white text-xs"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden />
-                Save Guide
+                {t("saveGuideBtn")}
               </Button>
             </>
           )}
@@ -347,6 +347,7 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
         <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {docs.map((doc) => {
             const Icon = doc.icon;
+            const localized = translateDoc(doc.id, doc.label, doc.hint);
             return (
               <div
                 key={doc.id}
@@ -354,8 +355,8 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
               >
                 <Icon className="h-5 w-5 shrink-0" aria-hidden />
                 <div className="min-w-0">
-                  <span className="block truncate text-xs font-bold leading-tight">{doc.label}</span>
-                  <span className="block truncate text-[10px] opacity-80">{doc.hint}</span>
+                  <span className="block truncate text-xs font-bold leading-tight">{localized.label}</span>
+                  <span className="block truncate text-[10px] opacity-80">{localized.hint}</span>
                 </div>
               </div>
             );
@@ -366,19 +367,19 @@ export function SchemeFlowchart({ scheme, compact = false }: SchemeFlowchartProp
       {!compact && (
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <h5 className="text-xs font-bold text-slate-900">Who can apply?</h5>
+            <h5 className="text-xs font-bold text-slate-900">{t("q1Who")}</h5>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-3">{steps[1].body}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <h5 className="text-xs font-bold text-slate-900">What benefits are available?</h5>
+            <h5 className="text-xs font-bold text-slate-900">{t("q2Benefits")}</h5>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-3">{steps[7].body}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <h5 className="text-xs font-bold text-slate-900">After submission &amp; tracking</h5>
+            <h5 className="text-xs font-bold text-slate-900">{t("q7Track")}</h5>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-3">{steps[6].body}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <h5 className="text-xs font-bold text-slate-900">Where to apply</h5>
+            <h5 className="text-xs font-bold text-slate-900">{t("q4Where")}</h5>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-3">{steps[3].body}</p>
           </div>
         </div>

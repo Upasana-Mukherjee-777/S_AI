@@ -1,6 +1,7 @@
 import { ExternalLink, TriangleAlert, CheckCircle2, Workflow } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { RankedScheme, SchemeSummary, ScoreBand } from "@/lib/types";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ interface Props {
 
 export function SchemeCard({ ranked, rank }: Props) {
   const { scheme, score, score_band, why_matched, flags, components } = ranked;
+  const { t, translateDoc } = useLanguage();
   const [detailOpen, setDetailOpen] = useState(false);
   const band = BAND_STYLES[score_band] ?? BAND_STYLES.low;
   const isCentral = scheme.level === "Central Government" || scheme.state === "All";
@@ -92,7 +94,7 @@ export function SchemeCard({ ranked, rank }: Props) {
 
       {why_matched.length > 0 && (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-teal-700">Why it may be relevant</h4>
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-teal-700">{t("resultsWhyRelevant")}</h4>
           <ul className="mt-2 space-y-1">
             {why_matched.slice(0, 3).map((reason, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
@@ -106,7 +108,7 @@ export function SchemeCard({ ranked, rank }: Props) {
 
       {scheme.benefits && (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Benefits (from source data)</h4>
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t("resultsBenefits")}</h4>
           <p className="clamp-2 mt-1 text-sm leading-relaxed text-slate-700">{scheme.benefits}</p>
         </div>
       )}
@@ -124,16 +126,17 @@ export function SchemeCard({ ranked, rank }: Props) {
 
       {docPreviews.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Docs:</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t("nodeDocuments")}:</span>
           {docPreviews.map((d) => {
             const DocIcon = d.icon;
+            const localized = translateDoc(d.id, d.label, d.hint);
             return (
               <span
                 key={d.id}
                 className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700"
               >
                 <DocIcon className="h-3 w-3 text-teal-700" aria-hidden />
-                {d.label}
+                {localized.label}
               </span>
             );
           })}
@@ -143,10 +146,10 @@ export function SchemeCard({ ranked, rank }: Props) {
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
         <Button variant="secondary" size="sm" data-testid={`results-card-details-${scheme.slug}`} onClick={() => setDetailOpen(true)}>
           <Workflow className="h-4 w-4 text-teal-700" aria-hidden />
-          Flowchart &amp; Details
+          {t("flowchartAndDetails")}
         </Button>
         <Link to={`/schemes/${scheme.slug}`}>
-          <Button variant="outline" size="sm">Full Guide Page</Button>
+          <Button variant="outline" size="sm">{t("fullGuidePage")}</Button>
         </Link>
         {scheme.official_link ? (
           <a
@@ -157,7 +160,7 @@ export function SchemeCard({ ranked, rank }: Props) {
           >
             <Button variant="outline" size="sm" className="gap-2">
               <ExternalLink className="h-4 w-4" aria-hidden />
-              Official page
+              {t("officialPage")}
             </Button>
           </a>
         ) : (
@@ -180,6 +183,7 @@ export function SchemeCard({ ranked, rank }: Props) {
 
 export function SchemeSummaryCard({ scheme }: { scheme: SchemeSummary }) {
   const [detailOpen, setDetailOpen] = useState(false);
+  const { t, translateDoc } = useLanguage();
   const isCentral = scheme.level === "Central Government" || scheme.state === "All";
   const CategoryIcon = getCategoryIcon(`${scheme.category ?? ""} ${scheme.tags.join(" ")} ${scheme.name}`);
   const docPreviews = parseDocumentsToPictograms(scheme.documents_required).slice(0, 2);
@@ -216,13 +220,14 @@ export function SchemeSummaryCard({ scheme }: { scheme: SchemeSummary }) {
         <div className="flex flex-wrap gap-1.5">
           {docPreviews.map((d) => {
             const DocIcon = d.icon;
+            const localized = translateDoc(d.id, d.label, d.hint);
             return (
               <span
                 key={d.id}
                 className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700"
               >
                 <DocIcon className="h-3 w-3 text-teal-700" aria-hidden />
-                {d.label}
+                {localized.label}
               </span>
             );
           })}
@@ -231,7 +236,7 @@ export function SchemeSummaryCard({ scheme }: { scheme: SchemeSummary }) {
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
         <Button variant="secondary" size="xs" data-testid={`explorer-card-details-${scheme.slug}`} onClick={() => setDetailOpen(true)}>
           <Workflow className="h-3.5 w-3.5 text-teal-700" aria-hidden />
-          Flowchart &amp; Details
+          {t("flowchartAndDetails")}
         </Button>
         {scheme.official_link ? (
           <a href={scheme.official_link} target="_blank" rel="noopener noreferrer" data-testid={`explorer-card-link-${scheme.slug}`}>

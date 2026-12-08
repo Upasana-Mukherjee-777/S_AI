@@ -1,11 +1,13 @@
 import { Bot, Sparkles, X } from "lucide-react";
 import { useLocation } from "react-router-dom";
+import { useLanguage } from "@/lib/i18n";
 import { useAssistant } from "./AssistantContext";
 import { AssistantPanel } from "./AssistantPanel";
 
 export function AssistantWidget() {
   const { isOpen, setIsOpen } = useAssistant();
   const { pathname } = useLocation();
+  const { t } = useLanguage();
 
   // On the dedicated /assistant page, hide the floating launcher to avoid duplicate chat panels.
   if (pathname === "/assistant") {
@@ -13,7 +15,7 @@ export function AssistantWidget() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 print:hidden">
       {isOpen && (
         <div
           role="dialog"
@@ -27,8 +29,8 @@ export function AssistantWidget() {
                 <Bot className="h-4 w-4" aria-hidden />
               </span>
               <div>
-                <h2 className="font-heading text-sm font-bold leading-tight">Sahayak AI Assistant</h2>
-                <p className="text-[11px] text-slate-300">Instant scheme search &amp; eligibility Q&amp;A</p>
+                <h2 className="font-heading text-sm font-bold leading-tight">{t("assistantTitle")}</h2>
+                <p className="text-[11px] text-slate-300">{t("assistantSubtitle")}</p>
               </div>
             </div>
             <button
@@ -53,7 +55,7 @@ export function AssistantWidget() {
         className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-4 py-3 text-sm font-semibold text-white shadow-lg ring-1 ring-teal-400/40 transition-all hover:-translate-y-0.5 hover:bg-[#13345e]"
       >
         <Sparkles className="h-4 w-4 text-teal-300" aria-hidden />
-        <span>{isOpen ? "Hide Assistant" : "Ask Sahayak AI"}</span>
+        <span>{isOpen ? t("assistantWidgetClose") : t("assistantWidgetOpen")}</span>
       </button>
     </div>
   );

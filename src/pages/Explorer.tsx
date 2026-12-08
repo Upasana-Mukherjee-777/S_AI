@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, SearchX, Search, Loader2 } from "lucide-react";
 import { apiGet } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 import type { DatasetMeta, PagedSchemes } from "@/lib/types";
 import { SchemeSummaryCard } from "@/components/schemes/SchemeCard";
 import { Skeleton } from "@/components/schemes/Skeleton";
@@ -20,6 +21,7 @@ const UNSPECIFIED = "all";
 const PAGE_SIZE = 12;
 
 export default function Explorer() {
+  const { t } = useLanguage();
   const [qInput, setQInput] = useState("");
   const [q, setQ] = useState("");
   const [level, setLevel] = useState(UNSPECIFIED);
@@ -64,17 +66,16 @@ export default function Explorer() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-6">
-        <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-900">Browse all schemes</h1>
+        <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-900">{t("explorerTitle")}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-          The full loaded catalogue — search, filter and open any scheme&apos;s official source. No
-          statistics about beneficiaries or savings are shown because none exist in the source data.
+          {t("explorerSubtitle")}
         </p>
       </div>
 
       {/* Filter bar */}
       <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5" data-testid="explorer-filters">
         <div className="space-y-1 sm:col-span-2">
-          <Label htmlFor="explorer-search">Search schemes</Label>
+          <Label htmlFor="explorer-search">{t("explorerSearch")}</Label>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
             <Input

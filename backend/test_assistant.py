@@ -70,6 +70,15 @@ class AssistantTests(unittest.TestCase):
         )
         self.assertGreater(len(resp_hi.suggested_schemes), 0)
 
+        resp_bn_query = generate_assistant_reply(
+            AssistantChatRequest(message="আমার বয়স ২০, আমি বিহারের ছাত্র, বৃত্তি চাই", language="bn"),
+            self.schemes,
+        )
+        self.assertIsNotNone(resp_bn_query.extracted_profile)
+        assert resp_bn_query.extracted_profile is not None
+        self.assertEqual(resp_bn_query.extracted_profile.state, "Bihar")
+        self.assertGreater(len(resp_bn_query.suggested_schemes), 0)
+
     def test_review_moderation_and_public_filtering(self) -> None:
         from backend.main import _check_review_moderation, _is_public_scheme
 
