@@ -72,6 +72,8 @@ const TRANSLATIONS = {
     footerDisclaimerLabel: "Disclaimer:",
     footerDisclaimerText:
       "Recommendations are preliminary matches from a MyScheme snapshot. Always verify eligibility on official government portals.",
+    lastRefreshedLabel: "Page last refreshed:",
+    schemesLoadedLabel: "schemes loaded",
     visualGuideBadge: "Picture + Voice Guide",
     visualGuideTitle: "Easy Visual Guide (Tap a Picture)",
     visualGuideSubtitle:
@@ -218,6 +220,8 @@ const TRANSLATIONS = {
     footerDisclaimerLabel: "সতর্কতা:",
     footerDisclaimerText:
       "সুপারিশগুলো প্রাথমিক নির্দেশিকা মাত্র। আবেদনের আগে সর্বদা অফিসিয়াল সরকারি পোর্টালে যাচাই করুন।",
+    lastRefreshedLabel: "পেজটি সর্বশেষ রিফ্রেশ হয়েছে:",
+    schemesLoadedLabel: "টি প্রকল্প লোড হয়েছে",
     visualGuideBadge: "ছবি + ভয়েস গাইড",
     visualGuideTitle: "সহজ চিত্র গাইড (ছবিতে ট্যাপ করুন)",
     visualGuideSubtitle:
@@ -363,6 +367,8 @@ const TRANSLATIONS = {
     footerDisclaimerLabel: "अस्वीकरण:",
     footerDisclaimerText:
       "सिफारिशें केवल प्रारंभिक जानकारी हैं। आवेदन से पहले आधिकारिक सरकारी पोर्टल पर नियम अवश्य जांचें।",
+    lastRefreshedLabel: "पेज अंतिम बार रीफ्रेश हुआ:",
+    schemesLoadedLabel: "योजनाएँ लोड की गईं",
     visualGuideBadge: "चित्र + आवाज़ गाइड",
     visualGuideTitle: "आसान चित्र गाइड (चित्र पर टैप करें)",
     visualGuideSubtitle:

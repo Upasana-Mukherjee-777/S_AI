@@ -44,6 +44,13 @@ export function LiveSchemeUpdates() {
   });
 
   const updates = updatesQuery.data?.updates ?? [];
+  const lastSyncTime = updatesQuery.dataUpdatedAt
+    ? new Date(updatesQuery.dataUpdatedAt).toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+    : null;
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs" data-testid="live-scheme-updates">
@@ -58,7 +65,10 @@ export function LiveSchemeUpdates() {
               {t("liveUpdatesTitle")}
             </h3>
           </div>
-          <p className="mt-1 text-xs text-slate-600">{t("liveUpdatesSubtitle")}</p>
+          <p className="mt-1 text-xs text-slate-600">
+            {t("liveUpdatesSubtitle")}
+            {lastSyncTime ? ` · ${t("lastRefreshedLabel")} ${lastSyncTime}` : ""}
+          </p>
         </div>
 
         <Button
